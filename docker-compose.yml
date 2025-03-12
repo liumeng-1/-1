@@ -1,0 +1,158 @@
+services:
+
+      
+  cdn:
+    build:
+      context: .
+      dockerfile: deployments/docker/cdn.Dockerfile # 构建时拷贝配置（适合生产部署）
+      # 说明：使用 Dockerfile COPY 命令将配置文件打包进镜像
+      # 优点：部署简单，不依赖外部文件
+      # 缺点：修改配置需要重新构建镜像
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./services/cdn/configs/cdn.yaml:/app/configs/cdn.yaml # 挂载配置（适合开发调试）
+      # 说明：直接挂载本地配置文件到容器
+      # 优点：修改配置直接生效，方便调试
+      # 缺点：依赖外部文件，不适合生产部署
+      - cdn_data:/app/data # 持久化数据
+    environment:
+      - GIN_MODE=release
+    restart: unless-stopped
+    
+  gateway:
+    build:
+      context: .
+      dockerfile: deployments/docker/gateway.Dockerfile # 构建时拷贝配置（适合生产部署）
+      # 说明：使用 Dockerfile COPY 命令将配置文件打包进镜像
+      # 优点：部署简单，不依赖外部文件
+      # 缺点：修改配置需要重新构建镜像
+    ports:
+      - "8888:8888"
+      - "19090:19090"
+    volumes:
+      - ./services/gateway/configs/gateway.yaml:/app/configs/gateway.yaml # 挂载配置（适合开发调试）
+      # 说明：直接挂载本地配置文件到容器
+      # 优点：修改配置直接生效，方便调试
+      # 缺点：依赖外部文件，不适合生产部署
+    environment:
+      - GIN_MODE=release
+    restart: unless-stopped
+    networks:
+      - monitoring
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # 添加主机映射
+    # 确保容器能被其他服务访问
+    hostname: gateway
+    container_name: gateway
+
+  # Redis 服务
+  redis:
+    image: redis:7.2-alpine # 使用轻量级 Alpine 版本
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data # 持久化数据
+    command: redis-server --appendonly yes # 开启 AOF 持久化
+    networks:
+      - monitoring
+    restart: unless-stopped
+    # 设置系统参数
+    sysctls:
+      net.core.somaxconn: 1024
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+
+  # MongoDB 服务
+  mongodb:
+    image: mongo:7.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db # 持久化数据
+      - mongodb_config:/data/configdb # 持久化配置
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=123456
+      - MONGO_INITDB_DATABASE=game
+    networks:
+      - monitoring
+    restart: unless-stopped
+    command: [ "--wiredTigerCacheSizeGB", "1" ] # 限制缓存大小，适合开发环境
+
+  # Prometheus 监控服务
+  prometheus:
+    build:
+      context: .
+      dockerfile: deployments/docker/prometheus.Dockerfile # 构建时拷贝配置（适合生产部署）
+      # 说明：使用 Dockerfile COPY 命令将配置文件打包进镜像
+      # 优点：部署简单，不依赖外部文件
+      # 缺点：修改配置需要重新构建镜像
+    ports:
+      - "9090:9090" # 暴露 Prometheus Web 界面端口
+    volumes:
+      - ./deployments/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml # 挂载配置（适合开发调试）
+      # 说明：直接挂载本地配置文件到容器
+      # 优点：修改配置直接生效，方便调试
+      # 缺点：依赖外部文件，不适合生产部署
+      - prometheus_data:/prometheus # 持久化 Prometheus 数据
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-remote-write-receiver'
+      - '--query.max-samples=50000000'
+      - '--query.timeout=2m'
+      - '--query.max-concurrency=20'
+      - '--log.level=info'
+    restart: unless-stopped
+    networks:
+      - monitoring
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # 允许 Prometheus 访问宿主机
+
+  # Grafana 可视化服务
+  grafana:
+    build:
+      context: .
+      dockerfile: deployments/docker/grafana.Dockerfile # 构建时拷贝配置（适合生产部署）
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./deployments/grafana/datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml # 挂载配置（适合开发调试）
+      - ./deployments/grafana/dashboard.json:/etc/grafana/provisioning/dashboards/dashboard.json
+      - ./deployments/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml
+      - grafana_data:/var/lib/grafana # 持久化 Grafana 数据
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=64562256
+      - GF_USERS_ALLOW_SIGN_UP=false
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - monitoring
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # 允许 Grafana 访问宿主机
+
+# 自定义网络
+networks:
+  monitoring:
+    name: monitoring-network # 给网络一个固定名称
+    driver: bridge
+
+# 数据卷
+volumes:
+  cdn_data: # CDN 数据持久化
+  prometheus_data: # Prometheus 数据持久化
+  grafana_data: # Grafana 数据持久化
+  redis_data: # Redis 数据持久化
+  mongodb_data: # MongoDB 数据持久化
+  mongodb_config: # MongoDB 配置持久化

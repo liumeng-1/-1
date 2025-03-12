@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package pb;
+
+
+
+
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+//########################## 请求消息 ##########################
+// 基础请求（可选，用于类型约束）
+message BasePetRequest {
+  uint32 pet_id = 1;
+}
+
+//设置出战
+message SetFightingPetRequest {
+    uint32 pet_id = 1;
+}
+//设置观战
+message SetWatchingPetRequest {
+    uint32 pet_id = 1;
+}
+// 训练
+message TrainPetRequest {
+  uint32 pet_id = 1;
+}
+
+// 重命名操作
+message RenamePetRequest {
+    uint32 pet_id = 1;
+  string new_name = 2;
+}
+
+// 染色操作
+message ChangeDyeRequest {
+    uint32 pet_id = 1;
+  int32 dye_id = 2;
+}
+// 穿戴装备
+message WearEquipRequest {
+    uint32 pet_id = 1;
+  int32 slot = 2;
+  int32 item_id = 3;
+}
+
+// 移除装备
+message RemoveEquipRequest {
+    uint32 pet_id = 1;
+  int32 slot = 2;
+}
+
+//########################## 返回消息 ##########################
+//返回出战召唤兽id
+message SetFightingPetResponse {
+  uint32 pet_id = 1;
+}
+//返回观战召唤兽id
+message SetWatchingPetResponse {
+  uint32 pet_id = 1;
+}
+
+
+//########################## 消息定义 ##########################
+// 宠物信息
+message PetInfo {
+  uint32 id = 1;                    // 宠物ID
+  string name = 2;                  // 名称
+  uint32 owner_id = 3;             // 主人ID
+  int32 model_id = 4;              // 造型ID
+  int32 type = 5;                  // 类型
+  int32 level = 6;                 // 等级
+  int64 exp = 7;                   // 当前经验
+  int64 max_exp = 8;               // 升级经验
+  int32 dye_id = 9;                // 染色ID
+
+  // 资质
+  PetBaseAttrs base_attrs = 10;    // 基础资质
+  float growth_rate = 11;          // 成长率
+  int32 life = 12;                 // 寿命
+  int32 loyalty = 13;              // 忠诚
+
+  // 基础属性
+  PetAttrs attrs = 14;             // 当前属性
+  int32 potential = 15;            // 潜能
+
+  // 状态
+  bool locked = 16;                // 是否加锁
+  int32 element = 17;              // 五行
+  bool is_watching = 18;           // 是否正在观战
+  bool is_fighting = 19;           // 是否正在参战
+
+  // 战斗相关
+  int32 hp = 20;                   // 当前气血
+  int32 max_hp = 21;               // 气血上限
+  int32 mp = 22;                   // 当前魔法
+  int32 max_mp = 23;               // 魔法上限
+
+  // 技能相关
+  repeated int32 skills = 24;      // 技能列表
+  int32 default_skill = 25;        // 默认技能
+  int32 spirit = 26;               // 灵性
+  int32 trait = 27;                // 特性
+  int32 trait_rate = 28;           // 特性触发几率
+
+  // 内丹
+  repeated PetDanInfo dans = 29;   // 内丹列表
+  int32 max_dan_count = 30;        // 最大内丹数量
+  int32 used_dan_slots = 31;       // 已用内丹槽
+
+  // 装备
+  map<int32, int32> equips = 32;   // 装备列表
+  bool has_ornament = 33;          // 是否有饰品
+
+  // 染色相关
+  int32 color_scheme = 34;         // 染色方案
+  repeated int32 color_group = 35; // 染色组
+
+  // 进阶相关
+  bool advanced = 36;              // 是否进阶
+  AdvancedAttrs advanced_attrs = 37; // 进阶属性
+}
+// 宠物基础资质
+message PetBaseAttrs {
+  int32 attack = 1;   // 攻击资质
+  int32 defense = 2;  // 防御资质
+  int32 health = 3;   // 体力资质
+  int32 magic = 4;    // 法术资质
+  int32 speed = 5;    // 速度资质
+  int32 dodge = 6;    // 闪躲资质
+}
+
+// 宠物属性
+message PetAttrs {
+  int32 strength = 1;   // 力量
+  int32 agility = 2;    // 敏捷
+  int32 vitality = 3;   // 体质
+  int32 magic = 4;      // 魔力
+  int32 endurance = 5;  // 耐力
+}
+
+// 宠物内丹信息
+message PetDanInfo {
+  int32 id = 1;      // 内丹ID
+  int32 level = 2;   // 内丹等级
+}
+
+// 进阶属性
+message AdvancedAttrs {
+  int32 strength = 1;   // 进阶力量
+  int32 agility = 2;    // 进阶敏捷
+  int32 vitality = 3;   // 进阶体质
+  int32 magic = 4;      // 进阶魔力
+  int32 endurance = 5;  // 进阶耐力
+}

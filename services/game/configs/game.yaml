@@ -1,0 +1,46 @@
+# 服务器配置
+server:
+  name: "game"
+  host: "127.0.0.1"
+  port: 18001
+
+# 游戏配置
+game:
+  version: "1.0.0"
+  dataTablePath: "data/tables"
+
+
+# MongoDB配置
+mongo:
+  uri: "mongodb://localhost:27017"
+  database: "mhxy_game"
+  maxPoolSize: 100
+  timeout: "10s"
+
+# Redis配置
+redis:
+  host: "localhost"
+  port: 6379
+  password: ""
+  db: 0
+  poolSize: 100
+
+# 日志配置
+log:
+  level: "info"
+  format: "console"
+  output: "stdout"
+  max_size: 500
+  max_backups: 30
+  max_age: 90
+  compress: true
+
+# 指标配置
+metrics:
+  enabled: true
+  prometheus:
+    port: 9091
+    path: "/metrics"
+    collect_interval: "15s"
+
+

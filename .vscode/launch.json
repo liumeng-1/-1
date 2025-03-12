@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Launch Game Server",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/services/game/cmd/main.go",
+            "cwd": "${workspaceFolder}/services/game"
+        }
+    ]
+}

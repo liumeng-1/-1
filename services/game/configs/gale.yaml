@@ -1,0 +1,98 @@
+
+
+# 服务器配置
+server:
+  name: "game"
+  host: "0.0.0.0"
+  port: 8888
+  router_slices_mode: true # 启用路由切片模式
+  # 多核心支持
+  multicore: true      # 启用多核
+  lock_os_thread: true # 默认启用线程锁定
+  
+  # 网络优化
+  reuse_port: true     # 开启端口重用
+  reuse_addr: true     # 开启地址重用
+  
+  # TCP配置 
+  tcp_nodelay: true      # 禁用Nagle算法 
+  tcp_keepalive: true    # 启用TCP保活
+  keepalive_period: 15s  # 缩短保活周期到30s 
+  
+  # 负载均衡
+  load_balancing: "least_connections" # 负载均衡策略
+  
+  # 边缘触发模式
+  edge_triggered_io: true # 启用边缘触发
+  
+  # 多播和设备绑定
+  multicast_interface_index: 0 # 多播接口索引
+  bind_device: ""             # 绑定设备名称
+  ticker: true                # 启用ticker
+  
+  # 网络参数
+  event_loops: 2              # 事件循环数量
+  socket_recv_size: 16384     # Socket接收缓冲区大小
+  socket_send_size: 16384     # Socket发送缓冲区大小
+  read_buffer: 8192           # 读缓冲区大小
+  write_buffer: 8192          # 写缓冲区大小
+
+# 日志配置
+log:
+  level: "debug"        # 日志级别
+  format: "console"    # 输出模式 json,console等
+  output: "stdout"     # 输出目录
+  #output: "logs/gateway.log"
+  max_size: 100       # 减小到100MB
+  max_backups: 100    # 增加备份数量
+  max_age: 90         # 保留90天
+  compress: true      # 压缩归档
+
+# 协议配置
+protocol:
+  enable_compression: true  # 关闭压缩提高性能
+  enable_encryption: true   # 关闭加密提高性能
+  max_message_size: 8388608   # 限制消息大小为64KB
+  aes_key: "1234567890123456" # AES密钥
+  aes_iv: "1234567890123456" # AES IV
+  compression_threshold: 1024 # 增加压缩阈值
+  
+# 指标配置
+metrics:
+  enabled: true                # 启用指标收集
+  prometheus:
+    port: 19090              # 修改为不常用端口
+    path: "/metrics"         # 指标路径
+    collect_interval: 10s    # 指标收集间隔
+
+# 认证配置
+auth:
+  enabled: true            # 是否启用认证
+  auth_timeout: 5s           # 认证超时时间
+  app_secrets:                # 应用密钥
+    test_app: "test_secret"   # 测试应用 
+    game_app: "game_secret"   # 游戏应用
+
+# DDoS防护配置
+ip_control:
+  enabled: true         # 启用DDoS防护
+  rate_limit: 30.0        # 30/秒
+  burst: 500              # 增加到500
+  block_time: 1h           # 封禁时间
+  whitelist:               # IP白名单
+    - "127.0.0.1"
+    - "10.0.0.0/8"
+  blacklist: []           # IP黑名单
+
+
+services:
+  - name: "Game"
+    msg_range: [1000-5000]
+    client:
+      target: "127.0.0.1:18001"  # 修改为 host.docker.internal 以访问宿主机服务
+      mode: "tcp"  # 通信模式: tcp/forward/stream
+      timeout: 30s           # 调用超时
+      retry_delay: 3s       # 重试间隔
+      max_retries: 3       # 最大重试次数
+      stream_queue_size: 32768 # 流模式队列大小 RingBuffer的大小必须是2的幂
+  

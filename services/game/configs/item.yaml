@@ -1,0 +1,10 @@
+
+#仓库配置
+storage:
+  #最大仓库页数
+  maxStoragePages: 20
+
+#物品配置
+item:
+  #堆叠数量上限
+  maxStack: 99

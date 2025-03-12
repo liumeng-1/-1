@@ -1,0 +1,126 @@
+syntax = "proto3";
+package pb;
+import "common.proto";
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+//########################## 请求消息 ##########################
+//发送聊天
+message SendChatRequest {
+    uint32 sender_id = 1;//发送者ID
+    string content = 2;//消息内容
+    ChatType chat_type = 3;//聊天类型
+    int64 time = 4;//发送时间
+   
+}
+//队伍操作
+message TeamOperationRequest {
+    TeamOperation operation = 1;//队伍操作
+}
+
+//改变阵法
+message ChangeFormationRequest {
+    FormationInfo formation = 1;//阵法
+}
+//交换2队员位置
+message SwapPositionRequest {
+    uint32 target_player_id = 1;//玩家1
+    uint32 target_player_id2 = 2;//玩家2
+}
+//设置队伍等级限制
+message SetLevelLimitRequest {
+    uint32 min_level = 1;//最小等级
+    uint32 max_level = 2;//最大等级
+}
+//设置是否自动同意申请
+message SetAutoAgreeRequest {
+    bool auto_agree = 1;//是否自动同意
+}
+//申请加入队伍
+message ApplyJoinTeamRequest {
+    uint32 team_id = 1;//队伍id
+}
+//邀请玩家加入队伍
+message InvitePlayerRequest {
+    uint32 target_player_id = 1;//目标玩家id
+}
+//拒绝申请
+message RejectApplyRequest {
+    uint32 target_player_id = 1;//目标玩家id
+}
+//同意申请
+message AgreeApplyRequest {
+    uint32 target_player_id = 1;//目标玩家id
+}
+//踢出队员
+message KickMemberRequest {
+    uint32 target_player_id = 1;//目标玩家id
+}
+//转让队长
+message TransferLeaderRequest {
+    uint32 target_player_id = 1;//目标玩家id
+}
+//更换队标
+message ChangeTeamLogoRequest {
+    int32 logo_id = 1;//队标id
+}
+
+//########################## 响应消息 ##########################
+//发送聊天响应
+message SendChatResponse {
+    uint32 sender_id = 1;//发送者ID
+    string sender_name = 2;//发送者名称
+    string content = 3;//消息内容
+    ChatType chat_type = 4;//聊天类型
+    int64 time = 5;//发送时间
+
+}
+
+//队伍信息
+message TeamInfoResponse {
+    uint32 id = 1;//队伍id
+    int32 logo_id = 3;//队标id
+    uint32 leader_id = 4;//队长id
+    FormationInfo formation = 5;//阵法
+    uint32 min_level = 6;//最小等级
+    uint32 max_level = 7;//最大等级
+    bool auto_agree = 8;//是否自动同意
+    repeated PlayerDisplayInfo members = 9;//队员信息
+    repeated PlayerDisplayInfo apply_list = 10;     //申请列表
+}
+
+//########################## 消息定义 ##########################
+
+//聊天类型
+enum ChatType {
+    ChatTypeWorld = 0;//世界
+    ChatTypeCurrent = 1;//当前
+    ChatTypeTeam = 2;//队伍
+    ChatTypeSchool = 3;//门派
+    ChatTypeGuild = 4;//帮派
+    ChatTypeRumor = 5;//传闻
+}
+
+
+//阵法
+enum FormationInfo {
+    None = 0;//无阵法
+    DragonFly = 1;//龙飞阵
+    TigerWing = 2;//虎翼阵
+    BirdSoar = 3;//鸟翔阵
+    SnakeCoil = 4;//蛇蟠阵
+    CloudHang = 5;//云垂阵
+    WindRise = 6;//风扬阵
+    EarthLoad = 7;//地载阵
+    SkyOver = 8;//天覆阵
+    Thunder = 9;//雷绝阵
+    EagleScream = 10;//鹰啸阵
+}
+//队伍操作
+enum TeamOperation {
+    TeamOperationCreate = 0;//创建队伍
+    TeamOperationLeave = 1;//离开队伍
+    TeamOperationClearApplyList = 2;//清空申请列表
+}

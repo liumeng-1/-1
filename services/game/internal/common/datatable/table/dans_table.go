@@ -1,0 +1,58 @@
+//===================================================
+//创建时间：2025-03-12 09:14:20
+//备    注：此代码为工具生成 请勿手工修改
+//===================================================
+
+package table
+
+import (
+	"os"
+	"server/services/game/internal/common/datatable/entity"
+	"server/services/game/internal/common/datatable/base"
+)
+
+// DansTable 数据表
+type DansTable struct {
+	base.DataTableBase[*entity.DansEntity]
+}
+
+var Dans = func() *DansTable {
+	t := &DansTable{}
+	t.DataTableBase = *base.NewDataTableBase[*entity.DansEntity]()
+	return t
+}()
+
+// TableName 获取表名
+func (t *DansTable) TableName() string {
+	return "Dans"
+}
+
+// LoadList 加载数据列表
+func (t *DansTable) LoadList(data []byte) {
+	// 先清空旧数据
+	t.Clear()
+	reader := base.NewDataReader(data)
+
+	for i := int32(0); i < reader.Rows; i++ {
+		entity := &entity.DansEntity{}
+		entity.ID = reader.ReadInt32()
+		entity.Name = reader.ReadString()
+		entity.Des = reader.ReadString()
+		entity.Des1 = reader.ReadString()
+		entity.Des2 = reader.ReadString()
+		entity.Icon = reader.ReadString()
+
+		t.AddEntity(entity)
+	}
+}
+
+// LoadFromFile 从文件加载数据
+func (t *DansTable) LoadFromFile(dir string) error {
+	fileName := dir + "/" + t.TableName() + ".bytes"
+	data, err := os.ReadFile(fileName)
+	if err != nil {
+		return err
+	}
+	t.LoadList(data)
+	return nil
+}

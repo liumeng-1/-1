@@ -1,0 +1,183 @@
+syntax = "proto3";
+
+package pb;
+
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+//######################################请求消息######################################
+
+// 升级师门技能
+message UpgradeSchoolSkillRequest {   
+    int32 skill_id = 1;//技能ID
+}
+
+// 升级生活技能
+message UpgradeLifeSkillRequest {
+    int32 skill_id = 1;//技能ID
+}
+
+// 设置技能快捷键
+message SetShortcutRequest {
+    int32 position = 1;//位置
+    int32 skill_id = 2;//技能ID
+}
+
+// 移除技能快捷键
+message RemoveShortcutRequest {
+    int32 position = 1;//位置
+}
+// 称谓操作类型
+enum TitleOperationType {
+    TITLE_OPERATION_TYPE_DELETE = 0;//删除
+    TITLE_OPERATION_TYPE_SET = 1;//设置
+    TITLE_OPERATION_TYPE_HIDE = 2;//隐藏
+    TITLE_OPERATION_TYPE_CHANGE_EFFECT = 3;//改变特效
+	TITLE_OPERATION_TYPE_DELETE_EFFECT = 4;//删除特效
+}
+
+// 称谓操作请求
+message TitleOperationRequest {
+    int32 title_id = 1;//称谓ID
+	TitleOperationType operation_type = 2;//操作类型
+}
+
+//######################################返回消息######################################
+// 师门技能更新
+message SchoolSkillResponse {
+    repeated SchoolSkillInfo school_skills = 1;//师门技能
+}
+
+
+// 生活技能更新
+message LifeSkillResponse {
+    repeated SkillInfo life_skills = 1;//生活技能
+}
+// 剧情技能更新
+message QuestSkillResponse {
+    repeated SkillInfo quest_skills = 1;//剧情技能
+}
+// 其他技能更新
+message OtherSkillResponse {
+    repeated SkillInfo other_skills = 1;//其他技能
+}
+// 快捷技能更新
+message ShortcutResponse {
+    repeated ShortcutInfo shortcuts = 1;//快捷技能
+}
+// 称谓更新响应
+message TitleResponse {
+    //称谓列表
+    repeated int32 titles = 1;
+}
+// 称谓特效更新响应
+message TitleEffectResponse {
+    //特效列表
+    repeated TitleEffect effects = 1;
+}
+//属性变更
+message AttrChangeResponse {
+    BaseAttr base_attr = 1;//基础属性
+    BattleAttr battle_attr = 2;//战斗属性
+    SpecialAttr special_attr = 3;//特殊属性
+}
+
+//基础信息变更
+message BaseInfoChangeResponse {
+    BaseInfo base_info = 1;//基础信息
+}
+//######################################消息定义######################################
+// 师门技能信息
+message SchoolSkillInfo {
+    SkillInfo skill = 1;//技能
+	repeated SubSkillInfo sub_skills = 2;//子技能
+}
+
+//技能信息
+message SkillInfo {
+    int32 id = 1;//技能ID
+    uint32 level = 2;//技能等级
+}
+
+// 子技能信息
+message SubSkillInfo {
+    int32 id = 1;//技能ID
+    uint32 level = 2;//技能等级
+	bool learned = 3;//是否学会
+}
+
+// 快捷技能信息
+message ShortcutInfo {
+    int32 position = 1;//位置
+    int32 skill_id = 2;//技能id
+}
+
+
+//五维属性
+message BaseAttr {
+    uint32 constitution = 1; // 体质
+	uint32 magic_power = 2; // 魔力
+	uint32 strength = 3; // 力量
+	uint32 endurance = 4; // 耐力
+	uint32 agility = 5; // 敏捷
+    uint32 potential = 6; // 潜能
+}
+//战斗属性
+message BattleAttr {
+    uint32 damage = 1; // 伤害
+	uint32 accuracy = 2; // 命中
+	uint32 spirit = 3; // 灵力
+	uint32 speed = 4; // 速度
+	uint32 dodge = 5; // 躲闪
+    uint32 defense = 6; // 防御
+    uint32 max_mana = 7; //最大魔法
+    uint32 mana = 8; //当前魔法
+    uint32 max_hp = 9; //最大气血
+    uint32 hp_cap = 10; //气血上限
+    uint32 hp = 11; //当前气血
+    uint32 max_energy = 12; //体力上限
+    uint32 energy = 13; //当前体力
+    uint32 max_stamina = 14; //活力上限
+    uint32 stamina = 15; //当前活力
+    uint32 max_rage = 16; //愤怒上限
+    uint32 rage = 17; //当前愤怒
+}
+// 特殊属性
+message SpecialAttr {
+    uint32 magic_damage = 1; // 法术伤害
+	uint32 magic_defense = 2; // 法术防御
+	uint32 heal = 3; // 治疗能力
+	uint32 hp_recover = 4; // 气血回复效果
+	uint32 fixed_damage = 5; // 固定伤害
+	uint32 magic_damage_result = 6; // 法术伤害结果
+	uint32 block = 7; // 格挡值
+	uint32 critical = 8; // 狂暴等级
+	uint32 penetrate = 9; // 穿刺等级
+	uint32 anti_phy_critical = 10; // 抗物理暴击等级
+	uint32 magic_critical = 11; // 法术暴击等级
+	uint32 seal_hit = 12; // 封印命中等级
+	uint32 phy_critical = 13; // 物理暴击等级
+	uint32 anti_mag_critical = 14; // 抗法术暴击等级
+	uint32 anti_seal = 15; // 抵抗封印等级
+}
+//基础信息
+message BaseInfo {
+    uint32 id = 1; // 玩家ID
+    uint32 level = 3; // 等级
+    int32 school = 4; // 门派
+    int32 sex = 5; // 性别
+    uint32 popularity = 7; // 人气
+    int32 state = 8; // 境界状态
+    int32 race = 9; // 种族
+    uint64 current = 10;  //当前经验
+    uint64 next = 11;//升级经验 
+}
+
+// 称谓特效信息
+message TitleEffect {
+    int32 id = 1;//特效ID
+    int64 create_time = 2;//创建时间
+}

@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package pb;
+
+
+
+
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+//########################## 请求消息 ##########################
+//########################## 响应消息 ##########################
+//添加玩家
+message AddPlayerResponse {
+    MapPlayerInfo map_player_info = 1;
+}
+//添加npc
+message AddNPCResponse {
+    MapNPCInfo map_npc_info = 1;
+}
+//添加传送点
+message AddTransporterResponse {
+    MapTransporterInfo map_transporter_info = 1;
+}
+//移除玩家
+message RemovePlayerResponse {
+  uint32 player_id = 1;
+}
+//移除npc
+message RemoveNPCResponse {
+  uint32 npc_id = 1;
+}
+//移除传送点
+message RemoveTransporterResponse {  
+  uint32 transporter_id = 1;
+}
+//更新玩家
+message UpdatePlayerResponse {
+    MapPlayerInfo map_player_info = 1;
+}
+//更新npc
+message UpdateNPCResponse {
+    MapNPCInfo map_npc_info = 1;
+}
+//更新传送点
+message UpdateTransporterResponse {
+    MapTransporterInfo map_transporter_info = 1;
+}
+
+
+//########################## 消息定义 ##########################
+//地图玩家信息
+message MapPlayerInfo {
+  uint32 player_id = 1;
+  float x = 2;
+  float y = 3;
+}
+//地图npc信息
+message MapNPCInfo {
+  uint32 npc_id = 1;
+  float x = 2;
+  float y = 3;
+}
+//地图传送点信息
+message MapTransporterInfo {
+  uint32 transporter_id = 1;
+  float x = 2;
+  float y = 3;
+}

@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package pb;
+
+
+import "common.proto";
+
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+
+//########################## 请求消息 ##########################
+// 注册请求
+message RegisterRequest {
+  string username = 1;//账号
+  string password = 2;//密码
+  string securityCode = 3;//安全码
+}
+
+// 登录请求
+message LoginRequest {
+  string account = 1;//账号
+  string password = 2;//密码
+  string device = 3;//设备
+  string platform = 4;//平台
+  string deviceId = 5;//设备ID
+  string version = 6;//版本
+}
+
+//创建角色
+message CreatePlayerRequest {
+  uint32 account_id = 1;//账号ID
+  string name = 2;//角色名称
+  int32 model_id = 3;//角色模型ID(配置表ID)
+}
+
+// 选择角色
+message SelectPlayerRequest {
+  uint32 account_id = 1;//账号ID
+  int32 player_index = 2;    // 数组的第几个角色
+}
+
+
+//########################## 响应消息 ##########################
+ 
+
+// 登录响应
+message LoginResponse {
+  repeated PlayerDisplayInfo players = 1; //角色列表
+}
+// 注册响应
+message RegisterResponse {
+  string result = 1;//结果
+}
+//创建角色响应
+message CreatePlayerResponse {
+  PlayerDisplayInfo player = 1;    // 角色信息
+}
+//########################## 消息定义 ##########################

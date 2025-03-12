@@ -1,0 +1,203 @@
+syntax = "proto3";
+
+package pb;
+
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+//消息id格式必须是MSG_对应消息+请求或者响应类型
+enum MsgID {
+  //########################## 系统-公用 0-200 ##########################
+  MSG_ID_UNKNOWN = 0;
+  MSG_HeartBeatBoth = 1;//心跳消息
+  MSG_TipResponse = 2;  // 提示
+  MSG_ErrorInfoResponse = 3;  // 错误
+  MSG_BroadcastResponse = 4;  // 广播
+  MSG_NoticeResponse = 5;  // 公告
+  MSG_ErrorPopupResponse = 6;  // 错误弹窗
+  MSG_SendOptionResponse = 7;  // 发送选项通知
+  MSG_ConfirmRequest = 8;  // 确认请求
+  //########################## GM  200-500 ##########################
+  //请求
+
+  //响应
+
+  //########################## 账号 500-999 ##########################
+  //请求
+  MSG_RegisterRequest = 500;  // 注册请求
+  MSG_LoginRequest = 501;  // 登录请求
+  MSG_CreatePlayerRequest = 502;  // 创建角色请求
+  MSG_SelectPlayerRequest = 503;  // 选择角色请求
+  //响应
+  MSG_RegisterResponse = 550;  // 注册响应
+  MSG_LoginResponse = 551;   // 登录响应
+  MSG_CreatePlayerResponse = 552;  // 创建角色响应
+  MSG_SelectPlayerResponse = 553;  // 选择角色响应
+  //########################## 玩家 1000-2000 ##########################
+  //请求
+  MSG_UpgradeSchoolSkillRequest = 1001;  // 升级师门技能请求
+  MSG_UpgradeLifeSkillRequest = 1002;  // 升级生活技能请求
+  MSG_SetShortcutRequest = 1003;  // 设置技能快捷键请求
+  MSG_RemoveShortcutRequest = 1004;  // 移除技能快捷键请求
+  MSG_TitleOperationRequest = 1005;  // 称谓操作请求
+  //响应
+  MSG_SchoolSkillResponse = 1501;  // 师门技能响应
+  MSG_LifeSkillResponse = 1502;  // 生活技能响应
+  MSG_QuestSkillResponse = 1503;  // 剧情技能响应
+  MSG_OtherSkillResponse = 1504;  // 其他技能响应
+  MSG_ShortcutResponse = 1505;  // 快捷技能响应
+  MSG_TitleResponse = 1506;  // 称谓响应
+  MSG_TitleEffectResponse = 1507;  // 称谓特效响应
+  MSG_AttrResponse = 1508;  // 属性响应
+  MSG_BaseInfoChangeResponse = 1509;  // 基础信息变更响应
+
+  //########################## 道具 2000-3000 ##########################
+  //请求
+
+  //响应
+  
+  //########################## 宠物 3000-4000 ##########################
+  //请求
+  MSG_SetFightingPetRequest = 3001;  // 设置出战宠物请求
+  MSG_SetWatchingPetRequest = 3002;  // 设置观战宠物请求
+  MSG_TrainPetRequest = 3003;  // 训练宠物请求
+  MSG_RenamePetRequest = 3004;  // 重命名宠物请求
+  MSG_ChangeDyeRequest = 3005;  // 染色宠物请求
+  MSG_WearEquipRequest = 3006;  // 穿戴装备请求
+  MSG_RemoveEquipRequest = 3007;  // 移除装备请求
+  //响应
+  MSG_SetFightingPetResponse = 3501;  // 设置出战宠物响应
+  MSG_SetWatchingPetResponse = 3502;  // 设置观战宠物响应
+  //########################## 地图 4000-5000 ##########################
+  //响应
+  MSG_AddPlayerResponse = 4501;  // 添加玩家响应
+  MSG_AddNPCResponse = 4502;  // 添加npc响应
+  MSG_AddTransporterResponse = 4503;  // 添加传送点响应
+  MSG_RemovePlayerResponse = 4504;  // 移除玩家响应
+  MSG_RemoveNPCResponse = 4505;  // 移除npc响应
+  MSG_RemoveTransporterResponse = 4506;  // 移除传送点响应
+  MSG_UpdatePlayerResponse = 4507;  // 更新玩家响应
+  MSG_UpdateNPCResponse = 4508;  // 更新npc响应
+  MSG_UpdateTransporterResponse = 4509;  // 更新传送点响应
+  //########################## 社交 5000-6000 ##########################
+  //队伍5000-5100
+  MSG_TeamOperationRequest = 5000; //队伍操作请求
+  MSG_ChangeFormationRequest = 5001; //改变阵法请求
+  MSG_SwapPositionRequest = 5002; //交换位置请求
+  MSG_TransferLeaderRequest = 5003; //转让队长请求
+  MSG_ApplyJoinTeamRequest = 5004; //申请加入队伍请求
+  MSG_SetLevelLimitRequest = 5005; //设置等级限制请求
+  MSG_KickMemberRequest = 5006; //踢出队员请求
+  MSG_SetAutoAgreeRequest = 5007; //设置自动同意请求
+  MSG_InvitePlayerRequest = 5008; //邀请玩家请求
+  MSG_RejectApplyRequest = 5009; //拒绝申请请求
+  MSG_AgreeApplyRequest = 5010; //同意申请请求
+  MSG_ChangeTeamLogoRequest = 5011; //更换队标请求
+  //聊天5100-5200
+  MSG_SendChatRequest =5100; //聊天请求
+  //响应
+  MSG_SendChatResponse=5501;  //聊天响应
+  MSG_TeamInfoResponse = 5502; //队伍信息响应
+  //########################## 经济 6000-7000 ##########################
+  //请求
+
+  //响应
+ 
+  //########################## 任务 7000-8000 ##########################
+  //请求
+ 
+  //响应
+ 
+  //########################## 战斗 8000-9000 ##########################
+  //请求
+ 
+  //响应
+ 
+  //########################## 玩法 9000-9999 ##########################
+  //请求
+ 
+  //响应
+ 
+}
+
+//广播消息
+message BroadcastResponse {
+  string message = 1;//消息
+}
+//公告消息
+message NoticeResponse {
+  string message = 1;//消息
+}
+
+//提示信息
+message TipResponse {
+  string message = 1;//消息
+}
+
+//错误信息
+message ErrorInfoResponse {
+  string msg = 1;//错误信息
+}
+
+//心跳
+message HeartBeatBoth {
+  int64 timestamp = 1;//心跳时间
+}
+//错误弹窗
+message ErrorPopupResponse {
+  string msg = 1;//错误信息
+}
+// 角色信息
+message PlayerDisplayInfo {
+  uint32 player_id = 1;      // 角色ID
+  string name = 2;          // 角色名称
+  int32 name_color=3; 
+  uint32 level = 4;          // 等级
+  int32 school = 5;        // 门派
+  int32 role_model = 6;      // 角色模型ID(配置表ID)
+  int32 weapon_model = 7;      // 武器模型ID(配置表ID)
+  int32 fashion_model = 8;  // 时装模型ID(配置表ID)
+  int32 aura_model = 9;      // 光环模型ID(配置表ID)
+  int32 footprint_model = 10;  // 脚印模型ID(配置表ID)
+  int32 title_id = 11;      // 称谓ID(配置表ID)
+  int32 title_effect_id = 12;  // 称谓特效ID(配置表ID)
+  int32 mount_model = 13;      // 坐骑模型ID(配置表ID)
+  Colors colors = 14;      // 染色
+  int32 team_logo = 15;//队标
+  int32 team_id = 16;//队伍ID
+  int32 stall_id = 17;//摆摊ID
+  int32 fight_id = 18;//战斗id
+}
+//染色
+message Colors {
+  int32 a = 1;      // 染色A
+  int32 b = 2;      // 染色B
+  int32 c = 3;      // 染色C
+}
+//发送选项通知
+message SendOptionResponse {
+
+  OptionType option_type = 1;//选项类型
+  string title = 2;//标题
+  string content = 3;//内容
+  repeated Option options = 4;//选项
+}
+//通知确认请求
+message ConfirmRequest {
+  OptionType option_type = 1;//选项类型
+  Option option = 2;//选项
+}
+//通知类型
+enum OptionType {
+  OptionType_InviteJoinTeam = 0;//邀请加入队伍
+  OptionType_TransferLeader = 1;//转让队长
+}
+enum Option {
+  //同意
+  Option_Agree = 0;
+  //拒绝
+  Option_Reject = 1;
+}
