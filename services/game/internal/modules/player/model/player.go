@@ -84,26 +84,24 @@ type ModelInfo struct {
 func GetModelInfo(modelID int32) *ModelInfo {
 	// 角色模型信息映射
 	modelInfos := map[int32]*ModelInfo{
-		1:  {Name: "逍遥生", Sex: SexMale, Race: RaceHuman},
-		2:  {Name: "剑侠客", Sex: SexMale, Race: RaceHuman},
-		3:  {Name: "飞燕女", Sex: SexFemale, Race: RaceHuman},
-		4:  {Name: "英女侠", Sex: SexFemale, Race: RaceHuman},
-		5: {Name: "偃无师", Sex: SexMale, Race: RaceHuman},
-		6:  {Name: "巫蛮儿", Sex: SexFemale, Race: RaceHuman},
-		7:  {Name: "巨魔王", Sex: SexMale, Race: RaceDemon},
-		8: {Name: "虎头怪", Sex: SexMale, Race: RaceDemon},
-		9:  {Name: "狐美人", Sex: SexFemale, Race: RaceDemon},
-		10:  {Name: "骨精灵", Sex: SexFemale, Race: RaceDemon},
-		11:  {Name: "杀破狼", Sex: SexMale, Race: RaceDemon},
-		12: {Name: "鬼潇潇", Sex: SexFemale, Race: RaceDemon},
-		13: {Name: "神天兵", Sex: SexMale, Race: RaceGod},
-		14: {Name: "龙太子", Sex: SexMale, Race: RaceGod},
-		15: {Name: "舞天姬", Sex: SexFemale, Race: RaceGod},
-		16: {Name: "玄彩娥", Sex: SexFemale, Race: RaceGod},
-		17: {Name: "羽灵神", Sex: SexMale, Race: RaceGod},
-		18: {Name: "桃夭夭", Sex: SexFemale, Race: RaceGod},
-		
-		
+		1:  {ID: 1, Name: "逍遥生", Sex: SexMale, Race: RaceHuman},
+		2:  {ID: 2, Name: "剑侠客", Sex: SexMale, Race: RaceHuman},
+		3:  {ID: 3, Name: "飞燕女", Sex: SexFemale, Race: RaceHuman},
+		4:  {ID: 4, Name: "英女侠", Sex: SexFemale, Race: RaceHuman},
+		5:  {ID: 5, Name: "偃无师", Sex: SexMale, Race: RaceHuman},
+		6:  {ID: 6, Name: "巫蛮儿", Sex: SexFemale, Race: RaceHuman},
+		7:  {ID: 7, Name: "巨魔王", Sex: SexMale, Race: RaceDemon},
+		8:  {ID: 8, Name: "虎头怪", Sex: SexMale, Race: RaceDemon},
+		9:  {ID: 9, Name: "狐美人", Sex: SexFemale, Race: RaceDemon},
+		10: {ID: 10, Name: "骨精灵", Sex: SexFemale, Race: RaceDemon},
+		11: {ID: 11, Name: "杀破狼", Sex: SexMale, Race: RaceDemon},
+		12: {ID: 12, Name: "鬼潇潇", Sex: SexFemale, Race: RaceDemon},
+		13: {ID: 13, Name: "神天兵", Sex: SexMale, Race: RaceGod},
+		14: {ID: 14, Name: "龙太子", Sex: SexMale, Race: RaceGod},
+		15: {ID: 15, Name: "舞天姬", Sex: SexFemale, Race: RaceGod},
+		16: {ID: 16, Name: "玄彩娥", Sex: SexFemale, Race: RaceGod},
+		17: {ID: 17, Name: "羽灵神", Sex: SexMale, Race: RaceGod},
+		18: {ID: 18, Name: "桃夭夭", Sex: SexFemale, Race: RaceGod},
 	}
 	return modelInfos[modelID]
 }
@@ -121,13 +119,13 @@ var (
 )
 
 // 境界状态
-type StateType uint8
+type BoundaryType uint8
 
 const (
-	StateNone      StateType = iota // 无状态
-	StateAscending                  // 飞升
-	StateTrials                     // 渡劫
-	StateHuaSheng                   // 化圣
+	BoundaryNone      BoundaryType = iota // 无状态
+	BoundaryAscending                     // 飞升
+	BoundaryTrials                        // 渡劫
+	BoundaryHuaSheng                      // 化圣
 )
 
 type EffectType uint8
@@ -161,6 +159,7 @@ type Player struct {
 	Race         RaceType   `bson:"race"`         // 种族
 	Contribution uint32     `bson:"contribution"` // 门派贡献
 	GuildID      uint32     `bson:"guild_id"`     // 帮派ID
+
 	// 经验相关
 	Current uint64 `bson:"current"` // 当前经验
 	Next    uint64 `bson:"next"`    // 升级经验
@@ -201,7 +200,7 @@ type Player struct {
 	Reserve    uint64 `bson:"reserve"`     // 储备金(帮派/家族储备)
 
 	// 境界状态
-	State StateType `bson:"state"` // 境界状态
+	Boundary BoundaryType `bson:"boundary"` // 境界状态
 	// 子系统
 	Map         Map                `bson:"map"`          // 地图数据
 	Skill       *PlayerSkills      `bson:"skill"`        // 技能系统
@@ -219,6 +218,7 @@ type Player struct {
 	// 动态计算字段
 	Attr *Attr `bson:"-"` // 动态计算字段不需要持久化
 }
+
 
 // NewPlayer 创建新玩家
 func NewPlayer(id uint32, accountID uint32, name string, modelInfo *ModelInfo, cfg *config.Config) *Player {
@@ -283,7 +283,7 @@ func NewPlayer(id uint32, accountID uint32, name string, modelInfo *ModelInfo, c
 		// 阵法系统
 		Formations: [11]bool{true, false, false, false, false, false, false, false, false, false, false},
 		// 境界状态
-		State: StateNone,
+		Boundary: BoundaryNone,
 		// 修炼系统
 		Cultivation: NewPlayerCultivation(),
 		// 时间相关
@@ -312,7 +312,7 @@ func CalculateNextLevelExp(level int32) int32 {
 // ToPlayerDisplayInfo 转换为玩家显示信息
 func (p *Player) ToPlayerDisplayInfo() *pb.PlayerDisplayInfo {
 	return &pb.PlayerDisplayInfo{
-		PlayerId:       p.ID,
+		Id:             p.ID,
 		Name:           p.Display.Name,
 		NameColor:      p.Display.NameColor,
 		Level:          p.Level,
@@ -325,11 +325,7 @@ func (p *Player) ToPlayerDisplayInfo() *pb.PlayerDisplayInfo {
 		TitleId:        p.Display.Title,
 		TitleEffectId:  p.Display.TitleEffect,
 		MountModel:     p.Display.MountModel,
-		Colors: &pb.Colors{
-			A: p.Display.Colors.A,
-			B: p.Display.Colors.B,
-			C: p.Display.Colors.C,
-		},
+		ColorScheme:    p.Display.ColorScheme[:],
 	}
 }
 

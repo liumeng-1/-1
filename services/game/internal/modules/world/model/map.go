@@ -76,12 +76,12 @@ func NewMap(mapID int32, mapPath string) (GameMap, error) {
 
 	// 读取地图宽度(4字节)
 	var width int32
-	if err := binary.Read(file, binary.LittleEndian, &width); err != nil {
+	if err = binary.Read(file, binary.LittleEndian, &width); err != nil {
 		return nil, fmt.Errorf("读取地图宽度失败: %v", err)
 	}
 	// 读取地图高度(4字节)
 	var height int32
-	if err := binary.Read(file, binary.LittleEndian, &height); err != nil {
+	if err = binary.Read(file, binary.LittleEndian, &height); err != nil {
 		return nil, fmt.Errorf("读取地图高度失败: %v", err)
 	}
 	// 检查地图尺寸是否有效
@@ -90,7 +90,7 @@ func NewMap(mapID int32, mapPath string) (GameMap, error) {
 	}
 	// 读取地图数据
 	pathData := make([]byte, width*height)
-	if _, err := io.ReadFull(file, pathData); err != nil {
+	if _, err = io.ReadFull(file, pathData); err != nil {
 		return nil, fmt.Errorf("读取地图数据失败: %v", err)
 	}
 	mapEntity := table.Map.GetByID(mapID)
@@ -129,7 +129,7 @@ func NewMap(mapID int32, mapPath string) (GameMap, error) {
 	if m.Width%BlockWidth != 0 {
 		blockCols++
 	}
-
+	
 	// 创建AOI管理器，使用并发视野通知
 	aoi, err := NewAOIManager(width, height, blockRows, blockCols, WithAsyncViewNotify(), WithViewRange(100))
 	if err != nil {
@@ -212,9 +212,6 @@ func (m *Map) AddEntity(entity Entity) error {
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-
-	// 设置实体所在地图ID
-	entity.SetMapID(m.ID)
 
 	// 添加到AOI管理器
 	return m.aoi.AddEntity(entity)

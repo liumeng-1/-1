@@ -73,6 +73,6 @@ func (n *NPCEntity) GetDialogueID() int32 {
 }
 
 // GetEventID 获取事件
-func (n *NPCEntity) GetEventID() string {
-	return n.Event
+func (n *NPCEntity) GetEventID() int32 {
+	return n.EventID
 }

@@ -5,6 +5,9 @@ import (
 	"server/services/game/internal/common/types"
 	"server/services/game/internal/modules/player/model"
 	worldModel "server/services/game/internal/modules/world/model"
+	"server/services/game/internal/pb"
+
+	"google.golang.org/protobuf/proto"
 )
 
 var _ MapModule = (*mapModule)(nil)
@@ -14,6 +17,10 @@ var _ worldModel.ViewerEntity = (*mapModule)(nil)
 type MapModule interface {
 	// 玩家进入地图
 	EnterMap() error
+	// 玩家离开地图
+	LeaveMap()
+	// 玩家移动
+	MoveTo(point types.Point)
 	GetID() uint32
 	GetType() worldModel.EntityType
 	GetPosition() types.Point
@@ -22,34 +29,43 @@ type MapModule interface {
 	SetMapID(mapID int32)
 	OnEnterView(entity worldModel.Entity)
 	OnLeaveView(entity worldModel.Entity)
-	GetAllEntities() []worldModel.Entity
-
-	
+	SendMsg(msgID uint32, msg proto.Message)
 }
 
 // mapModule 玩家地图服务实现
 type mapModule struct {
 	*model.Player
-	notify   NotifyModule // 通知服务
+	sendMsg  SendMsgFunc  // 发送消息
 	eventbus eventbus.Bus // 事件总线
 	update   UpdeteFunc
 }
 
+// SendMsg implements MapModule.
+func (m *mapModule) SendMsg(msgID uint32, msg proto.Message) {
+	m.sendMsg(msgID, msg)
+}
+
 // NewMapService 创建地图服务
-func NewMapModule(player *model.Player, notify NotifyModule, update UpdeteFunc, eventbus eventbus.Bus) MapModule {
+func NewMapModule(player *model.Player, sendMsg SendMsgFunc, update UpdeteFunc, eventbus eventbus.Bus) MapModule {
 	return &mapModule{
 		Player:   player,
-		notify:   notify,
+		sendMsg:  sendMsg,
 		update:   update,
 		eventbus: eventbus,
 	}
 }
 
 // EnterMap 玩家进入地图
-func (s *mapModule) EnterMap() error {
-	s.eventbus.Publish("world.AddEntity", s)
+func (m *mapModule) EnterMap() error {
+	m.eventbus.Publish("world.AddEntity", m.Map.MapID, m)
 
 	return nil
+}
+
+// 离开地图
+func (m *mapModule) LeaveMap() {
+	m.eventbus.Publish("world.RemoveEntity", m.Map.MapID, m.GetID())
+
 }
 
 // GetID 获取实体ID
@@ -98,16 +114,25 @@ func (m *mapModule) SetMapID(mapID int32) {
 
 // OnEnterView 当实体进入视野时被调用
 func (m *mapModule) OnEnterView(entity worldModel.Entity) {
+	if entity.GetType() == worldModel.EntityTypePlayer {
+		player := entity.(*mapModule).Player
+		m.SendMsg(uint32(pb.MsgID_MSG_PlayerEnterResponse), &pb.PlayerEnterResponse{
+			PlayerDisplayInfo: player.ToPlayerDisplayInfo(),
+			MapInfo: &pb.MapInfo{
+				MapId:     player.Map.MapID,
+				Direction: player.Map.Direction,
+				X:         player.Map.PosX,
+				Y:         player.Map.PosY,
+			},
+		})
+	}
 
-	// 这里将来可以添加发送通知的代码
-	// 根据实体类型发送不同的通知
 }
 
 // OnLeaveView 当实体离开视野时被调用
 func (m *mapModule) OnLeaveView(entity worldModel.Entity) {
+	m.SendMsg(uint32(pb.MsgID_MSG_EntityLeaveResponse), &pb.EntityLeaveResponse{Id: entity.GetID()})
 
-	// 这里将来可以添加发送通知的代码
-	// 根据实体类型发送不同的通知
 }
 
 // GetAllEntities 获取地图上所有实体
@@ -118,3 +143,14 @@ func (m *mapModule) GetAllEntities() []worldModel.Entity {
 	return entities
 }
 
+// MoveTo implements MapModule.
+func (m *mapModule) MoveTo(point types.Point) {
+	m.eventbus.Publish("world.NotifyArea", m.Map.MapID, m, func(viewer worldModel.ViewerEntity) {
+		viewer.SendMsg(uint32(pb.MsgID_MSG_MoveResponse), &pb.MoveResponse{
+			Id: m.ID,
+			X:  point.X,
+			Y:  point.Y,
+		})
+
+	})
+}

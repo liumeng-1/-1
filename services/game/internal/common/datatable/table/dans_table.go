@@ -1,5 +1,5 @@
 //===================================================
-//创建时间：2025-03-12 09:14:20
+//创建时间：2025-04-07 10:54:36
 //备    注：此代码为工具生成 请勿手工修改
 //===================================================
 
@@ -40,7 +40,6 @@ func (t *DansTable) LoadList(data []byte) {
 		entity.Des = reader.ReadString()
 		entity.Des1 = reader.ReadString()
 		entity.Des2 = reader.ReadString()
-		entity.Icon = reader.ReadString()
 
 		t.AddEntity(entity)
 	}

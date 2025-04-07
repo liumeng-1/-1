@@ -1,5 +1,5 @@
 //===================================================
-//创建时间：2025-03-12 09:14:20
+//创建时间：2025-04-07 10:54:36
 //备    注：此代码为工具生成 请勿手工修改
 //===================================================
 
@@ -37,11 +37,11 @@ func (t *ItemTable) LoadList(data []byte) {
 		entity := &entity.ItemEntity{}
 		entity.ID = reader.ReadInt32()
 		entity.Name = reader.ReadString()
+		entity.Icon = reader.ReadString()
 		entity.MainType = reader.ReadInt32()
 		entity.SubType = reader.ReadInt32()
 		entity.Value = reader.ReadInt32()
 		entity.Description = reader.ReadString()
-		entity.Icon = reader.ReadString()
 		entity.IsAdd = reader.ReadBool()
 		entity.Price = reader.ReadInt32()
 		entity.Remark = reader.ReadString()

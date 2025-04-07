@@ -2,6 +2,7 @@ package handler
 
 import (
 	"context"
+	"errors"
 	"server/services/game/internal/common/utils"
 	account "server/services/game/internal/modules/account/service"
 	item "server/services/game/internal/modules/item/service"
@@ -21,6 +22,7 @@ type AccountHandler struct {
 	itemService    item.Service
 	petService     pet.Service
 	version        *string
+	ctx            context.Context
 }
 
 func NewAccountHandler(accountService account.Service, playerService player.Service, itemService item.Service, petService pet.Service, version *string) *AccountHandler {
@@ -30,6 +32,7 @@ func NewAccountHandler(accountService account.Service, playerService player.Serv
 		playerService:  playerService,
 		itemService:    itemService,
 		petService:     petService,
+		ctx:            context.Background(),
 	}
 }
 
@@ -40,27 +43,31 @@ func (h *AccountHandler) CreatePlayer(request engine.Request) {
 		log.Errorf("反序列化创建玩家请求失败", err)
 		return
 	}
-	ctx := context.Background()
-	player, err := h.playerService.CreatePlayer(ctx, msg.GetAccountId(), msg.GetName(), msg.GetModelId())
+	accountId, ok := request.GetConnection().GetProperty("accountID")
+	if !ok {
+		utils.SendError(request.GetConnection(), errors.New("获取账号ID失败"))
+		return
+	}
+	player, err := h.playerService.CreatePlayer(h.ctx, accountId.(uint32), msg.GetName(), msg.GetModelId())
 	if err != nil {
 		utils.SendError(request.GetConnection(), err)
 		return
 	}
-	if err := h.itemService.CreateBag(ctx, player.ID); err != nil {
+	if err := h.itemService.CreateBag(h.ctx, player.ID); err != nil {
 		utils.SendError(request.GetConnection(), err)
 		return
 	}
 	//添加守护兽
-	if err := h.petService.CreatePet(ctx, player.ID); err != nil {
+	if err := h.petService.CreatePet(h.ctx, player.ID); err != nil {
 		utils.SendError(request.GetConnection(), err)
 		return
 	}
 
-	if err := h.accountService.AddPlayer(ctx, msg.GetAccountId(), player.ID); err != nil {
+	if err := h.accountService.AddPlayer(h.ctx, accountId.(uint32), player.ID); err != nil {
 		utils.SendError(request.GetConnection(), err)
-		h.playerService.DeletePlayer(ctx, player.ID)
-		h.itemService.DeleteBag(ctx, player.ID)
-		h.petService.DeletePet(ctx, player.ID)
+		h.playerService.DeletePlayer(h.ctx, player.ID)
+		h.itemService.DeleteBag(h.ctx, player.ID)
+		h.petService.DeletePet(h.ctx, player.ID)
 		return
 	}
 
@@ -70,19 +77,31 @@ func (h *AccountHandler) CreatePlayer(request engine.Request) {
 }
 
 func (h *AccountHandler) SelectPlayer(request engine.Request) {
+	
 	msg := &pb.SelectPlayerRequest{}
 	err := proto.Unmarshal(request.GetData(), msg)
+	
 	if err != nil {
 		log.Errorf("反序列化选择玩家请求失败", err)
 		return
 	}
-	ctx := context.Background()
-	players, err := h.accountService.GetPlayersByAccountID(ctx, msg.AccountId)
+	accountId, ok := request.GetConnection().GetProperty("accountID")
+	if !ok {
+		utils.SendError(request.GetConnection(), errors.New("获取账号ID失败"))
+		return
+	}
+	
+	players, err := h.accountService.GetPlayersByAccountID(h.ctx, accountId.(uint32))
 	if err != nil {
 		utils.SendError(request.GetConnection(), err)
 		return
 	}
-	err = h.playerService.PlayerLogin(ctx, players[msg.PlayerIndex], request.GetConnection())
+	
+	if msg.PlayerIndex> int32(len(players))  {
+		utils.SendError(request.GetConnection(), errors.New("玩家不存在"))
+		return
+	}
+	err = h.playerService.PlayerLogin(h.ctx, players[msg.PlayerIndex], request.GetConnection())
 	if err != nil {
 		utils.SendError(request.GetConnection(), err)
 		return
@@ -96,8 +115,8 @@ func (h *AccountHandler) AccountLogin(request engine.Request) {
 	if err != nil {
 		log.Errorf("反序列化登录请求失败", err)
 	}
-	ctx := context.Background()
-	account, err := h.accountService.Login(ctx, msg.GetAccount(), msg.GetPassword(), msg.GetDevice(), msg.GetPlatform(), msg.GetDeviceId(), msg.GetVersion())
+
+	account, err := h.accountService.Login(h.ctx, msg.GetAccount(), msg.GetPassword(), msg.GetDevice(), msg.GetPlatform(), msg.GetDeviceId(), msg.GetVersion())
 	if err != nil {
 		utils.SendError(request.GetConnection(), err)
 		return
@@ -106,13 +125,15 @@ func (h *AccountHandler) AccountLogin(request engine.Request) {
 	players := make([]*pb.PlayerDisplayInfo, 0)
 
 	for _, playerID := range account.Players {
-		player, err := h.playerService.GetPlayer(ctx, playerID)
+		player, err := h.playerService.GetPlayer(h.ctx, playerID)
 		if err != nil {
 			log.Errorf("获取玩家失败", err)
 		}
 
 		players = append(players, player.ToPlayerDisplayInfo())
 	}
+	request.GetConnection().SetProperty("accountID", account.ID)
+
 	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_LoginResponse), &pb.LoginResponse{
 		Players: players,
 	})
@@ -127,14 +148,13 @@ func (h *AccountHandler) Register(request engine.Request) {
 		log.Errorf("反序列化注册请求失败", err)
 		return
 	}
-	ctx := context.Background()
-	err = h.accountService.Register(ctx, msg.GetUsername(), msg.GetPassword(), msg.GetSecurityCode())
-	if err != nil {
-		utils.SendError(request.GetConnection(), err)
-		return
+
+	err = h.accountService.Register(h.ctx, msg.GetUsername(), msg.GetPassword(), msg.GetSecurityCode())
+	if err == nil {
+		err = errors.New("注册成功")
 	}
 	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_RegisterResponse), &pb.RegisterResponse{
-		Result: "注册成功",
+		Result: err.Error(),
 	})
 }
 

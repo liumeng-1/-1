@@ -12,7 +12,7 @@ game:
 
 # MongoDB配置
 mongo:
-  uri: "mongodb://localhost:27017"
+  uri: "mongodb://admin:123456@localhost:27017"
   database: "mhxy_game"
   maxPoolSize: 100
   timeout: "10s"

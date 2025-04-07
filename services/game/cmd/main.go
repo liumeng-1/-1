@@ -72,7 +72,7 @@ func main() {
 	}
 
 	//启动心跳检测
-	galeEngine.StartHeartBeatWithOption(5*time.Second, &engine.HeartBeatOption{
+	galeEngine.StartHeartBeatWithOption(15*time.Second, &engine.HeartBeatOption{
 		HeartBeatFunc:  HeartBeatMsg,
 		RouterSlices:   []engine.RouterHandler{HeatBeatHandle},
 		HeartBeatMsgID: 1,
@@ -156,36 +156,26 @@ func registerModules(cfg *config.Config, galeEngine *engine.GaleEngine) {
 
 	// 4. 创建服务
 	accountService := account.NewAccountService(mongoDatabase, redisClient)
-	printMemUsage("账号服务初始化后")
 
 	playerService := player.NewPlayerService(mongoDatabase, redisClient, eventbus)
-	printMemUsage("玩家服务初始化后")
 
 	itemService := item.NewItemService(mongoDatabase, redisClient, eventbus)
-	printMemUsage("物品服务初始化后")
-
+	
 	petService := pet.NewPetService(mongoDatabase, redisClient, eventbus)
-	printMemUsage("宠物服务初始化后")
 
 	worldService := world.NewWorldService(eventbus)
-	printMemUsage("世界服务初始化后")
-
-	// 手动触发GC，确保内存统计准确
-	runtime.GC()
-	printMemUsage("社交服务初始化前")
 
 	socialService := social.NewSocialService(mongoDatabase, redisClient, eventbus)
-	printMemUsage("社交服务初始化后")
 
 	// 5. 创建处理器
 	accountHandler := accountHandler.NewAccountHandler(accountService, playerService, itemService, petService, &cfg.Game.Version)
-	playerHandler := playerHandler.NewPlayerHandler(playerService)
+	playerHandler := playerHandler.NewPlayerHandler(playerService,socialService)
 	itemHandler := itemHandler.NewItemHandler(itemService)
 	petHandler := petHandler.NewPetHandler(petService, playerService)
-	worldHandler := worldHandler.NewWorldHandler(worldService)
+	worldHandler := worldHandler.NewWorldHandler(worldService, playerService)
 	socialHandler := socialHandler.NewSocialHandler(socialService, playerService, worldService)
 
-	printMemUsage("所有处理器初始化后")
+	
 
 	// 6. 注册路由
 	accountHandler.RegisterRouter(galeEngine)
@@ -218,6 +208,6 @@ func HeartBeatMsg(conn engine.Connection) error {
 
 // 心跳消息处理
 func HeatBeatHandle(req engine.Request) {
-	log.Infof("收到心跳消息, MsgID = %+v, Data = %s",
+	log.Debugf("收到心跳消息, MsgID = %+v, Data = %s",
 		req.GetMsgID(), string(req.GetData()))
 }

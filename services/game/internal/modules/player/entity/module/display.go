@@ -65,7 +65,7 @@ type DisplayModule interface {
 	ChangeFootprintModel(modelID int32) error
 
 	// ChangeDyeData 更改染色数据
-	ChangeDyeData(dyeData model.Colors) error
+	ChangeDyeData(dyeData [3]int32) error
 }
 
 // displayModule 称谓模块实现
@@ -383,10 +383,10 @@ func (t *displayModule) ChangeFootprintModel(modelID int32) error {
 }
 
 // ChangeDyeData 更改染色数据
-func (t *displayModule) ChangeDyeData(dyeData model.Colors) error {
+func (t *displayModule) ChangeDyeData(dyeData [3]int32) error {
 	t.Lock()
 	defer t.Unlock()
-	t.Display.Colors = dyeData
+	t.Display.ColorScheme = dyeData
 	t.update(bson.M{"display.colors": dyeData})
 	// 通知显示变化
 	t.notify.NotifyDisplayInfo()

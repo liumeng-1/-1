@@ -1,5 +1,5 @@
 //===================================================
-//创建时间：2025-03-12 09:14:20
+//创建时间：2025-04-07 10:54:36
 //备    注：此代码为工具生成 请勿手工修改
 //===================================================
 
@@ -37,8 +37,9 @@ func (t *ModelTable) LoadList(data []byte) {
 		entity := &entity.ModelEntity{}
 		entity.ID = reader.ReadInt32()
 		entity.Name = reader.ReadString()
-		entity.Stand = reader.ReadString()
-		entity.Walk = reader.ReadString()
+		entity.IsCombatModel = reader.ReadBool()
+		entity.Color = reader.ReadBool()
+		entity.Portraits = reader.ReadBool()
 
 		t.AddEntity(entity)
 	}

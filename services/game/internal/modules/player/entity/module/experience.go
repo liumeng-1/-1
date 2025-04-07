@@ -121,11 +121,11 @@ func (m *experienceModule) LevelUp() error {
 
 	// 1.3 检查特殊等级节点限制（飞升和渡劫状态）
 	// 使用状态字段检查
-	if m.Level >= 145 && m.Level < 155 && m.State < model.StateAscending { // 飞升状态
+	if m.Level >= 145 && m.Level < 155 && m.Boundary < model.BoundaryAscending { // 飞升状态
 		return fmt.Errorf("你需要先完成飞升任务才能继续升级")
 	}
 
-	if m.Level >= 155 && m.Level < 175 && m.State < model.StateTrials { // 渡劫状态
+	if m.Level >= 155 && m.Level < 175 && m.Boundary < model.BoundaryTrials { // 渡劫状态
 		return fmt.Errorf("你需要先完成渡劫任务才能继续升级")
 	}
 

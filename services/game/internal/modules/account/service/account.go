@@ -245,10 +245,12 @@ func (s *AccountService) Login(ctx context.Context, username, password, clientIP
 
 	// 查找账号
 	account, err := s.cache.FindOne(ctx, bson.M{"user_name": username})
-	if err != nil {
+	if err !=nil &&err!=  cache.ErrNotFound {
 		return nil, fmt.Errorf("查询账号失败: %w", err)
 	}
-
+	if account == nil  {
+		return nil, fmt.Errorf("账号不存在")
+	}
 	// 验证密码
 	valid, err := VerifyPassword(password, account.PasswordHash)
 	if err != nil {
@@ -316,7 +318,7 @@ func (s *AccountService) Register(ctx context.Context, username, password string
 
 	// 检查用户名是否存在
 	account, err := s.cache.FindOne(ctx, bson.M{"user_name": username})
-	if err != nil {
+	if err !=nil &&  err !=cache.ErrNotFound {
 		return fmt.Errorf("查询账号失败: %w", err)
 	}
 	if account != nil {

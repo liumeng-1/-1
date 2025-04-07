@@ -153,7 +153,7 @@ func (s *schoolModule) UpgradeSchoolSkill(skillID int32) error {
 				if subSkillInfo != nil {
 					if s.Skill.SchoolSkills[i].Level >= subSkillInfo.LearnLevel {
 						// 检查飞升和化圣条件
-						if (!subSkillInfo.NeedFly || s.State >= model.StateAscending) && (!subSkillInfo.NeedHoly || s.State >= model.StateHuaSheng) {
+						if (!subSkillInfo.NeedFly || s.Boundary >= model.BoundaryAscending) && (!subSkillInfo.NeedHoly || s.Boundary >= model.BoundaryHuaSheng) {
 							// 如果之前未学会,现在学会了,发送通知
 							if !s.Skill.SchoolSkills[i].SubSkills[j].Learned {
 								s.Skill.SchoolSkills[i].SubSkills[j].Learned = true

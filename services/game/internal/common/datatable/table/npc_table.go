@@ -1,5 +1,5 @@
 //===================================================
-//创建时间：2025-03-12 09:14:20
+//创建时间：2025-04-07 10:54:36
 //备    注：此代码为工具生成 请勿手工修改
 //===================================================
 
@@ -38,13 +38,13 @@ func (t *NpcTable) LoadList(data []byte) {
 		entity.ID = reader.ReadInt32()
 		entity.Map = reader.ReadInt32()
 		entity.Name = reader.ReadString()
-		entity.Model = reader.ReadString()
+		entity.ModelID = reader.ReadInt32()
 		entity.DialogueID = reader.ReadInt32()
 		entity.PosX = reader.ReadInt32()
 		entity.PosY = reader.ReadInt32()
 		entity.Direction = reader.ReadInt32()
 		entity.Title = reader.ReadString()
-		entity.Event = reader.ReadString()
+		entity.EventID = reader.ReadInt32()
 
 		t.AddEntity(entity)
 	}

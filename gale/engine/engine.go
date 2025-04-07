@@ -370,7 +370,6 @@ func (e *GaleEngine) OnTraffic(c gnet.Conn) (action gnet.Action) {
 		e.metrics.RecordStageLatency("decode", time.Since(start))
 
 		req := GetRequest(connInfo, msg)
-		log.Debugf("收到消息==>id=%v", msg.GetMsgID())
 		e.msgHandler.Execute(req)
 
 		// 移动读取指针,需要加上消息头的长度

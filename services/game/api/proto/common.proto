@@ -38,12 +38,17 @@ enum MsgID {
   MSG_SelectPlayerResponse = 553;  // 选择角色响应
   //########################## 玩家 1000-2000 ##########################
   //请求
-  MSG_UpgradeSchoolSkillRequest = 1001;  // 升级师门技能请求
-  MSG_UpgradeLifeSkillRequest = 1002;  // 升级生活技能请求
-  MSG_SetShortcutRequest = 1003;  // 设置技能快捷键请求
-  MSG_RemoveShortcutRequest = 1004;  // 移除技能快捷键请求
-  MSG_TitleOperationRequest = 1005;  // 称谓操作请求
+  MSG_MoveRequest = 1000;  // 移动请求
+  
+
+
+  MSG_UpgradeSchoolSkillRequest = 1051;  // 升级师门技能请求
+  MSG_UpgradeLifeSkillRequest = 1052;  // 升级生活技能请求
+  MSG_SetShortcutRequest = 1053;  // 设置技能快捷键请求
+  MSG_RemoveShortcutRequest = 1054;  // 移除技能快捷键请求
+  MSG_TitleOperationRequest = 1055;  // 称谓操作请求
   //响应
+  MSG_MoveResponse = 1050;  // 移动响应
   MSG_SchoolSkillResponse = 1501;  // 师门技能响应
   MSG_LifeSkillResponse = 1502;  // 生活技能响应
   MSG_QuestSkillResponse = 1503;  // 剧情技能响应
@@ -53,7 +58,7 @@ enum MsgID {
   MSG_TitleEffectResponse = 1507;  // 称谓特效响应
   MSG_AttrResponse = 1508;  // 属性响应
   MSG_BaseInfoChangeResponse = 1509;  // 基础信息变更响应
-
+  MSG_EnterGameResponse = 1510;  // 进入游戏响应
   //########################## 道具 2000-3000 ##########################
   //请求
 
@@ -72,15 +77,18 @@ enum MsgID {
   MSG_SetFightingPetResponse = 3501;  // 设置出战宠物响应
   MSG_SetWatchingPetResponse = 3502;  // 设置观战宠物响应
   //########################## 地图 4000-5000 ##########################
+  //请求
+  MSG_UpdatePositionRequest = 4000;  // 更新坐标请求
+  MSG_StopMoveRequest = 4001;  // 停止移动请求
   //响应
-  MSG_AddPlayerResponse = 4501;  // 添加玩家响应
-  MSG_AddNPCResponse = 4502;  // 添加npc响应
+  MSG_PlayerEnterResponse = 4501;  // 添加玩家响应
+  MSG_EntityLeaveResponse = 4502;  // 移除玩家响应
+
   MSG_AddTransporterResponse = 4503;  // 添加传送点响应
-  MSG_RemovePlayerResponse = 4504;  // 移除玩家响应
-  MSG_RemoveNPCResponse = 4505;  // 移除npc响应
+
   MSG_RemoveTransporterResponse = 4506;  // 移除传送点响应
   MSG_UpdatePlayerResponse = 4507;  // 更新玩家响应
-  MSG_UpdateNPCResponse = 4508;  // 更新npc响应
+
   MSG_UpdateTransporterResponse = 4509;  // 更新传送点响应
   //########################## 社交 5000-6000 ##########################
   //队伍5000-5100
@@ -150,9 +158,16 @@ message HeartBeatBoth {
 message ErrorPopupResponse {
   string msg = 1;//错误信息
 }
+//地图信息
+message MapInfo {
+  int32 map_id = 1;//地图ID
+  int32 direction = 2;//方向
+  int32 x = 3;//x坐标
+  int32 y = 4;//y坐标	
+}
 // 角色信息
 message PlayerDisplayInfo {
-  uint32 player_id = 1;      // 角色ID
+  uint32 id = 1;      // 角色ID
   string name = 2;          // 角色名称
   int32 name_color=3; 
   uint32 level = 4;          // 等级
@@ -165,18 +180,13 @@ message PlayerDisplayInfo {
   int32 title_id = 11;      // 称谓ID(配置表ID)
   int32 title_effect_id = 12;  // 称谓特效ID(配置表ID)
   int32 mount_model = 13;      // 坐骑模型ID(配置表ID)
-  Colors colors = 14;      // 染色
+  repeated int32 color_scheme = 14;      // 染色
   int32 team_logo = 15;//队标
   int32 team_id = 16;//队伍ID
   int32 stall_id = 17;//摆摊ID
   int32 fight_id = 18;//战斗id
 }
-//染色
-message Colors {
-  int32 a = 1;      // 染色A
-  int32 b = 2;      // 染色B
-  int32 c = 3;      // 染色C
-}
+
 //发送选项通知
 message SendOptionResponse {
 

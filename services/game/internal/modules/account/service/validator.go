@@ -79,8 +79,8 @@ func (v *Validator) ValidateSecurityCode(code string) error {
 	}
 
 	// 安全码长度限制：6位数字
-	if len(code) != 6 {
-		return fmt.Errorf("安全码长度必须为6位")
+	if len(code) < 6 {
+		return fmt.Errorf("安全码长度必须大于6位")
 	}
 
 	// 验证是否全是数字

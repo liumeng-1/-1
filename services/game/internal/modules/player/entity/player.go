@@ -9,6 +9,7 @@ import (
 	"server/services/game/internal/modules/player/config"
 	"server/services/game/internal/modules/player/entity/module"
 	"server/services/game/internal/modules/player/model"
+	"server/services/game/internal/pb"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -63,7 +64,7 @@ func NewPlayerEntity(player *model.Player, conn engine.Connection, config *confi
 	p.AttrModule = module.NewAttrModule(player, notify, p.update)
 	p.CultivationModule = module.NewCultivationModule(player, notify, p.update)
 	p.ExperienceModule = module.NewExperienceModule(player, notify, p.update, config)
-	p.MapModule = module.NewMapModule(player, notify, p.update, eventbus)
+	p.MapModule = module.NewMapModule(player, p.SendMsg, p.update, eventbus)
 
 	// 设置连接属性
 	conn.SetPlayerID(player.ID)
@@ -74,6 +75,15 @@ func NewPlayerEntity(player *model.Player, conn engine.Connection, config *confi
 // 登录游戏
 func (p *PlayerEntity) LoginGame() error {
 	p.LoginAt = time.Now()
+	p.SendMsg(uint32(pb.MsgID_MSG_EnterGameResponse), &pb.EnterGameResponse{
+		PlayerDisplayInfo: p.Player.ToPlayerDisplayInfo(),
+		MapInfo: &pb.MapInfo{
+			MapId:     p.Map.MapID,
+			Direction: p.Map.Direction,
+			X:         p.Map.PosX,
+			Y:         p.Map.PosY,
+		},
+	})
 	return p.MapModule.EnterMap()
 
 }
@@ -93,6 +103,7 @@ func (p *PlayerEntity) GetConn() engine.Connection {
 // 正常下线处理
 func (p *PlayerEntity) Offline() {
 	//TODO正常下线需要将副本地图等 还原
+	p.MapModule.LeaveMap()
 	p.LogoutAt = time.Now()
 	p.OnlineTime = int64(time.Since(p.LoginAt).Seconds())
 	p.conn.Close()
@@ -106,13 +117,7 @@ func (p *PlayerEntity) ForceOffline(msg string) {
 	//发送下线消息
 	//p.SendMsg(msgID uint32, msg proto.Message)
 	//TODO 需要记录战斗 副本 队伍 一些状态需要继承过去
-	p.LogoutAt = time.Now()
-	p.OnlineTime = int64(time.Since(p.LoginAt).Seconds())
-
-	p.conn.Close()
-	if err := p.Save(); err != nil {
-		log.Errorf("保存玩家数据失败: %v", err)
-	}
+	p.Offline()
 }
 
 // 保存数据
@@ -155,6 +160,7 @@ func (p *PlayerEntity) Send(msgID uint32, msg proto.Message) {
 		log.Errorf("玩家[%d]发送消息失败: %v", p.ID, err)
 	}
 }
+
 
 // 是否在队伍中
 func (p *PlayerEntity) IsInTeam() bool {

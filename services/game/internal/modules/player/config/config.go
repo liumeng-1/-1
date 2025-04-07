@@ -7,8 +7,8 @@ type Config struct {
 	//初始地图
 	Map int32 `json:"map" default:"1003"`
 	//初始坐标
-	PosX int32 `json:"posX" default:"380"`
-	PosY int32 `json:"posY" default:"480"`
+	PosX int32 `json:"posX" default:"19"`
+	PosY int32 `json:"posY" default:"24"`
 	//初始等级
 	Level uint32 `json:"level" default:"1"`
 	//初始称谓

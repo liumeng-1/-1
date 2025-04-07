@@ -5,8 +5,8 @@ exp: 0
 #初始地图
 map: 1003
 #初始坐标
-posX: 380
-posY: 480
+posX: 19
+posY: 24
 #初始等级
 level: 1
 #初始称谓

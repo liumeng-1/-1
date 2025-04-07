@@ -2,9 +2,11 @@ package handler
 
 import (
 	"context"
+	"server/services/game/internal/common/types"
 	"server/services/game/internal/common/utils"
 	"server/services/game/internal/modules/player/entity"
 	player "server/services/game/internal/modules/player/service"
+	social "server/services/game/internal/modules/social/service"
 	"server/services/game/internal/pb"
 
 	"gale/engine"
@@ -15,13 +17,16 @@ import (
 
 type PlayerHandler struct {
 	playerService player.Service
+	socialService social.Service
 	ctx           context.Context
 }
 
-func NewPlayerHandler(playerService player.Service) *PlayerHandler {
+func NewPlayerHandler(playerService player.Service, socialService social.Service) *PlayerHandler {
 	return &PlayerHandler{
-		ctx:           context.Background(),
+		ctx: context.Background(),
+
 		playerService: playerService,
+		socialService: socialService,
 	}
 }
 
@@ -142,6 +147,39 @@ func (h *PlayerHandler) RemoveShortcut(request engine.Request) {
 	}
 }
 
+// 玩家移动
+func (h *PlayerHandler) Move(request engine.Request) {
+	msg := &pb.MoveRequest{}
+	err := proto.Unmarshal(request.GetData(), msg)
+	if err != nil {
+		log.Errorf("反序列化请求失败", err)
+		return
+	}
+	player, exists := request.Get("player")
+	if !exists {
+		log.Errorf("获取玩家数据失败")
+		return
+	}
+	playerEntity := player.(*entity.PlayerEntity)
+	if playerEntity.IsInTeam() {
+		if temp, err := h.socialService.GetTeamInfo(playerEntity); err == nil {
+			if !temp.IsLeader(playerEntity.GetID()) {
+				return
+			}
+		}
+	}
+	if playerEntity.IsInStall() {
+		return
+	}
+	if playerEntity.IsInFight() {
+		return
+	}
+	if playerEntity.IsInTrade() {
+		return
+	}
+	playerEntity.MoveTo(types.Point{X: msg.GetX(), Y: msg.GetY()})
+}
+
 // 验证玩家id
 func (h *PlayerHandler) ValidatePlayerID(request engine.Request) {
 	playerID, ok := request.GetConnection().GetPlayerID()
@@ -162,10 +200,13 @@ func (h *PlayerHandler) ValidatePlayerID(request engine.Request) {
 func (h *PlayerHandler) RegisterRouter(engine *engine.GaleEngine) {
 	playerGroup := engine.Group(1000, 2000, h.ValidatePlayerID)
 	{
+		playerGroup.AddHandler(uint32(pb.MsgID_MSG_MoveRequest), h.Move)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_TitleOperationRequest), h.TitleOperation)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_UpgradeSchoolSkillRequest), h.UpgradeSchoolSkill)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_UpgradeLifeSkillRequest), h.UpgradeLifeSkill)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_SetShortcutRequest), h.SetShortcut)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_RemoveShortcutRequest), h.RemoveShortcut)
+		
+
 	}
 }

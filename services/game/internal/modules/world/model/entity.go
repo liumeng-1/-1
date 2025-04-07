@@ -1,6 +1,10 @@
 package model
 
-import "server/services/game/internal/common/types"
+import (
+	"server/services/game/internal/common/types"
+
+	"google.golang.org/protobuf/proto"
+)
 
 // EntityType 实体类型
 type EntityType int
@@ -43,6 +47,7 @@ type ViewerEntity interface {
 	OnEnterView(Entity)
 	// OnLeaveView 当实体离开视野时被调用
 	OnLeaveView(Entity)
+	SendMsg(msgID uint32, msg proto.Message)
 }
 
 // NotifyHandler 通知处理函数类型

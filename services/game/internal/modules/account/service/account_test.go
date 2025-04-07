@@ -204,7 +204,7 @@ func TestAccountService_Register(t *testing.T) {
 			password:     "password123",
 			securityCode: "135246",
 			wantErr:      true,
-			errContains:  "用户名长度不能小于4个字符",
+			errContains:  "账号长度不能小于4个字符",
 		},
 	}
 

@@ -1040,13 +1040,13 @@ func (c *HybridCache[K, V]) Find(ctx context.Context, filter bson.M, opt *FindOp
 
 	cursor, err := c.mongoColl.Find(ctx, filter, findOpts)
 	if err != nil {
-		return nil, fmt.Errorf("查询数据失败: %v", err)
+		return nil, err
 	}
 	defer cursor.Close(ctx)
 
 	var results []V
 	if err := cursor.All(ctx, &results); err != nil {
-		return nil, fmt.Errorf("解析数据失败: %v", err)
+		return nil, err
 	}
 	return results, nil
 }
@@ -1064,7 +1064,7 @@ func (c *HybridCache[K, V]) FindOne(ctx context.Context, filter bson.M) (V, erro
 		if err == mongo.ErrNoDocuments {
 			return result, ErrNotFound
 		}
-		return result, fmt.Errorf("查询数据失败: %v", err)
+		return result, err
 	}
 	return result, nil
 }

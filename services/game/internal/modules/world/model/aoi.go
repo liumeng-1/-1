@@ -107,6 +107,7 @@ func NewAOIManager(width, height int32, blockRows, blockCols int32, options ...A
 			aoi.grids.Set(gID, block)
 		}
 	}
+	
 
 	return aoi, nil
 }
@@ -264,10 +265,12 @@ func (aoi *AOIManager) AddEntity(entity Entity) error {
 
 	// 添加实体到格子
 	grid.Entities.Set(entity.GetID(), entity)
+	
 	aoi.entityGrids.Set(entity.GetID(), gID)
 
 	// 获取周围格子中的实体，通知视野变化
 	surroundGrids := aoi.GetSurroundGridsByGID(gID)
+	
 	for _, sGrid := range surroundGrids {
 		sGrid.Entities.Range(func(id uint32, otherEntity Entity) bool {
 			aoi.notifyViewChange(entity, otherEntity, true)

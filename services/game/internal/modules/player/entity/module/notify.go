@@ -2,6 +2,7 @@ package module
 
 import (
 	"gale/utils/eventbus"
+	"server/services/game/internal/common/types"
 	"server/services/game/internal/modules/player/model"
 	worldModel "server/services/game/internal/modules/world/model"
 	"server/services/game/internal/pb"
@@ -22,6 +23,12 @@ type notifyModule struct {
 
 // NotifyService 通知服务接口
 type NotifyModule interface {
+
+	//提示消息
+	Tip(msg string)
+	
+	
+	
 	//通知称谓列表变化
 	NotifyTitleListChange()
 	//通知称谓特效变化
@@ -32,9 +39,6 @@ type NotifyModule interface {
 	NotifyBaseInfoChange()
 	//  通知显示信息
 	NotifyDisplayInfo()
-
-	//提示消息
-	Tip(msg string)
 	// 通知师门技能变化
 	NotifySchoolSkillChange()
 	//通知其他类型变化
@@ -57,6 +61,8 @@ func NewNotifyModule(player *model.Player, sendMsg SendMsgFunc, eventbus eventbu
 		eventbus: eventbus,
 	}
 }
+
+
 
 func (s *notifyModule) Tip(msg string) {
 	s.sendMsg(uint32(pb.MsgID_MSG_TipResponse), &pb.TipResponse{
@@ -247,7 +253,7 @@ func (s *notifyModule) NotifyBaseInfoChange() {
 			Race:       int32(s.Player.Race),
 			Current:    s.Current,
 			Next:       s.Next,
-			State:      int32(s.Player.State),
+			Boundary:   int32(s.Player.Boundary),
 		},
 	})
 }
@@ -269,4 +275,9 @@ func (s *notifyModule) NotifyMapSendChat(msg string) {
 	s.eventbus.Publish("world.NotifyArea", s.Map.MapID, s, func(viewer worldModel.ViewerEntity) {
 		//TODO 	发给客户端周围玩家需要更新的信息
 	})
+}
+
+// 移动
+func (s *notifyModule) NotifyMove(id uint32, pos types.Point) {
+
 }

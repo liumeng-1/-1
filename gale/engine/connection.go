@@ -3,6 +3,7 @@ package engine
 import (
 	"gale/codec"
 	"gale/log"
+
 	"sync"
 	"time"
 
@@ -32,6 +33,7 @@ type Connection interface {
 	//关闭连接
 	Close() error
 }
+
 
 // Connection TCP connection module
 // Used to handle the read and write business of TCP connections, one Connection corresponds to one connection
@@ -120,7 +122,7 @@ func (c *connection) SendProtoMsg(msgID uint32, msg proto.Message) error {
 	if err != nil {
 		return err
 	}
-	log.Debugf("发送消息=>id=%v,内容=%v", msgID, msg)
+	log.Debugf("[%v]发送消息=>id=%v,内容=%v", c.connID,msgID, msg)
 	if err := c.SendMsg(codecMsg); err != nil {
 		return err
 	}

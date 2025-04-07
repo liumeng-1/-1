@@ -69,14 +69,9 @@ type HeatBeatDefaultRouter struct {
 	BaseRouter
 }
 
-func (r *HeatBeatDefaultRouter) Handle(req Request) {
-	log.Infof("收到心跳消息, MsgID = %+v, Data = %s",
-		req.GetMsgID(), string(req.GetData()))
-}
-
+//心跳消息
 func HeatBeatDefaultHandle(req Request) {
-	log.Infof("收到心跳消息, MsgID = %+v, Data = %s",
-		req.GetMsgID(), string(req.GetData()))
+	
 }
 
 func makeDefaultMsg(conn Connection) []byte {

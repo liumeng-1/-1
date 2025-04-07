@@ -1,5 +1,5 @@
 //===================================================
-//创建时间：2025-03-12 09:14:20
+//创建时间：2025-04-07 10:54:36
 //备    注：此代码为工具生成 请勿手工修改
 //===================================================
 
@@ -46,6 +46,8 @@ func (t *PetTable) LoadList(data []byte) {
 		entity.Dodge = reader.ReadInt32()
 		entity.GrowthRateMin = reader.ReadFloat32()
 		entity.GrowthRateMax = reader.ReadFloat32()
+		entity.ColorA = reader.ReadInt32()
+		entity.ColorB = reader.ReadInt32()
 		entity.Skills = reader.ReadString()
 
 		t.AddEntity(entity)
