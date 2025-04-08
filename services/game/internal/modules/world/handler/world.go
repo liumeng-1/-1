@@ -58,7 +58,8 @@ func (h *WorldHandler) StopMoveRequest(request engine.Request) {
 		return
 	}
 	playerEntity := player.(*entity.PlayerEntity)
-	playerEntity.Map.Direction = msg.Direction
+	playerEntity.SetDirection(msg.Direction)
+	playerEntity.SetActionState(0)
 	h.worldService.UpdateEntityPosition(playerEntity.Map.MapID, playerEntity.ID, types.Point{X: msg.GetX(), Y: msg.GetY()})
 }
 

@@ -180,6 +180,42 @@ func (h *PlayerHandler) Move(request engine.Request) {
 	playerEntity.MoveTo(types.Point{X: msg.GetX(), Y: msg.GetY()})
 }
 
+// 更换动作
+func (h *PlayerHandler) ChangeAction(request engine.Request) {
+	msg := &pb.ChangeActionRequest{}
+	err := proto.Unmarshal(request.GetData(), msg)
+	if err != nil {
+		log.Errorf("反序列化请求失败", err)
+		return
+	}
+	player, exists := request.Get("player")
+	if !exists {
+		log.Errorf("获取玩家数据失败")
+		return
+	}
+	playerEntity := player.(*entity.PlayerEntity)
+	playerEntity.SetActionState(msg.ActionId)
+
+}
+
+// 更换方向
+func (h *PlayerHandler) ChangeDirection(request engine.Request) {
+	msg := &pb.ChangeDirRequest{}
+	err := proto.Unmarshal(request.GetData(), msg)
+	if err != nil {
+		log.Errorf("反序列化请求失败", err)
+		return
+	}
+	player, exists := request.Get("player")
+	if !exists {
+		log.Errorf("获取玩家数据失败")
+		return
+	}
+	playerEntity := player.(*entity.PlayerEntity)
+	playerEntity.SetActionState(msg.Direction)
+
+}
+
 // 验证玩家id
 func (h *PlayerHandler) ValidatePlayerID(request engine.Request) {
 	playerID, ok := request.GetConnection().GetPlayerID()
@@ -206,7 +242,8 @@ func (h *PlayerHandler) RegisterRouter(engine *engine.GaleEngine) {
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_UpgradeLifeSkillRequest), h.UpgradeLifeSkill)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_SetShortcutRequest), h.SetShortcut)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_RemoveShortcutRequest), h.RemoveShortcut)
-		
+		playerGroup.AddHandler(uint32(pb.MsgID_MSG_ChangeActionRequest), h.ChangeAction)
+		playerGroup.AddHandler(uint32(pb.MsgID_MSG_ChangeDirRequest), h.ChangeDirection)
 
 	}
 }

@@ -14,8 +14,17 @@ message MoveRequest {
     int32 x = 1;
     int32 y = 2; 
   }
-
-
+//更换动作请求
+message ChangeActionRequest
+{
+    int32 action_id=1;
+    
+}
+//改变方向请求
+message ChangeDirRequest
+{
+    int32 direction=1;
+}
 
 // 升级师门技能
 message UpgradeSchoolSkillRequest {   
@@ -59,6 +68,20 @@ message MoveResponse {
     int32 x = 2;
     int32 y = 3;
 }
+//更换动作请求
+message ChangeActionResponse
+{
+    uint32 id = 1;
+    int32 action_id=2;
+    
+}
+//改变方向请求
+message ChangeDirResponse
+{
+    uint32 id = 1;
+    int32 direction=2;
+}
+
 // 师门技能更新
 message SchoolSkillResponse {
     repeated SchoolSkillInfo school_skills = 1;//师门技能

@@ -38,8 +38,10 @@ enum MsgID {
   MSG_SelectPlayerResponse = 553;  // 选择角色响应
   //########################## 玩家 1000-2000 ##########################
   //请求
-  MSG_MoveRequest = 1000;  // 移动请求
   
+  MSG_MoveRequest = 1000;  // 移动请求
+  MSG_ChangeActionRequest=1001;//更换动作请求
+  MSG_ChangeDirRequest=1002;//更改方向请求
 
 
   MSG_UpgradeSchoolSkillRequest = 1051;  // 升级师门技能请求
@@ -48,17 +50,22 @@ enum MsgID {
   MSG_RemoveShortcutRequest = 1054;  // 移除技能快捷键请求
   MSG_TitleOperationRequest = 1055;  // 称谓操作请求
   //响应
-  MSG_MoveResponse = 1050;  // 移动响应
-  MSG_SchoolSkillResponse = 1501;  // 师门技能响应
-  MSG_LifeSkillResponse = 1502;  // 生活技能响应
-  MSG_QuestSkillResponse = 1503;  // 剧情技能响应
-  MSG_OtherSkillResponse = 1504;  // 其他技能响应
-  MSG_ShortcutResponse = 1505;  // 快捷技能响应
-  MSG_TitleResponse = 1506;  // 称谓响应
-  MSG_TitleEffectResponse = 1507;  // 称谓特效响应
-  MSG_AttrResponse = 1508;  // 属性响应
-  MSG_BaseInfoChangeResponse = 1509;  // 基础信息变更响应
-  MSG_EnterGameResponse = 1510;  // 进入游戏响应
+  MSG_EnterGameResponse = 1500;  // 进入游戏响应
+  MSG_MoveResponse = 1501;  // 移动响应
+  MSG_ChangeActionResponse=1502;//更换动作请求
+  MSG_ChangeDirResponse=1503;//更改方向请求
+
+
+  MSG_SchoolSkillResponse = 1522;  // 师门技能响应
+  MSG_LifeSkillResponse = 1523;  // 生活技能响应
+  MSG_QuestSkillResponse = 1524;  // 剧情技能响应
+  MSG_OtherSkillResponse = 1525;  // 其他技能响应
+  MSG_ShortcutResponse = 1526;  // 快捷技能响应
+  MSG_TitleResponse = 1527;  // 称谓响应
+  MSG_TitleEffectResponse = 1528;  // 称谓特效响应
+  MSG_AttrResponse = 1529;  // 属性响应
+  MSG_BaseInfoChangeResponse = 1530;  // 基础信息变更响应
+
   //########################## 道具 2000-3000 ##########################
   //请求
 
@@ -185,6 +192,7 @@ message PlayerDisplayInfo {
   int32 team_id = 16;//队伍ID
   int32 stall_id = 17;//摆摊ID
   int32 fight_id = 18;//战斗id
+  int32 action_id=19;//动作id
 }
 
 //发送选项通知

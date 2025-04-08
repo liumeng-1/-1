@@ -37,6 +37,7 @@ type PlayerEntity struct {
 	FightID                  uint32    //战斗ID
 	StallID                  uint32    //摆摊ID
 	TradeID                  uint32    //交易ID
+	
 }
 
 // NewPlayerEntity 创建玩家实体
@@ -90,6 +91,7 @@ func (p *PlayerEntity) LoginGame() error {
 
 // 发送消息
 func (p *PlayerEntity) SendMsg(msgID uint32, msg proto.Message) {
+	
 	if err := p.conn.SendProtoMsg(msgID, msg); err != nil {
 		log.Errorf("发送消息失败: %v", err)
 	}
@@ -160,7 +162,6 @@ func (p *PlayerEntity) Send(msgID uint32, msg proto.Message) {
 		log.Errorf("玩家[%d]发送消息失败: %v", p.ID, err)
 	}
 }
-
 
 // 是否在队伍中
 func (p *PlayerEntity) IsInTeam() bool {

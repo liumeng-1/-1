@@ -30,14 +30,17 @@ type MapModule interface {
 	OnEnterView(entity worldModel.Entity)
 	OnLeaveView(entity worldModel.Entity)
 	SendMsg(msgID uint32, msg proto.Message)
+	SetActionState(action int32)
+	SetDirection(dir int32)
 }
 
 // mapModule 玩家地图服务实现
 type mapModule struct {
 	*model.Player
-	sendMsg  SendMsgFunc  // 发送消息
-	eventbus eventbus.Bus // 事件总线
-	update   UpdeteFunc
+	sendMsg     SendMsgFunc  // 发送消息
+	eventbus    eventbus.Bus // 事件总线
+	update      UpdeteFunc
+	ActionState int32 //动作ID
 }
 
 // SendMsg implements MapModule.
@@ -96,6 +99,35 @@ func (m *mapModule) SetPosition(point types.Point) {
 
 }
 
+// 设置动作
+func (m *mapModule) SetActionState(action int32) {
+	m.ActionState = action
+	m.eventbus.Publish("world.NotifyArea", m.Map.MapID, m, func(viewer worldModel.ViewerEntity) {
+		viewer.SendMsg(uint32(pb.MsgID_MSG_ChangeActionResponse), &pb.ChangeActionResponse{
+			Id:       m.ID,
+			ActionId: m.ActionState,
+		})
+
+	})
+}
+
+// 获取动作
+func (m *mapModule) GetActionState() int32 {
+	return m.ActionState
+}
+
+// 改变方向
+func (m *mapModule) SetDirection(dir int32) {
+	m.Map.Direction = dir
+	m.eventbus.Publish("world.NotifyArea", m.Map.MapID, m, func(viewer worldModel.ViewerEntity) {
+		viewer.SendMsg(uint32(pb.MsgID_MSG_ChangeDirResponse), &pb.ChangeDirResponse{
+			Id:        m.ID,
+			Direction: m.Map.Direction,
+		})
+
+	})
+}
+
 // GetMapID 获取实体所在地图ID
 func (m *mapModule) GetMapID() int32 {
 	m.RLock()
@@ -115,16 +147,18 @@ func (m *mapModule) SetMapID(mapID int32) {
 // OnEnterView 当实体进入视野时被调用
 func (m *mapModule) OnEnterView(entity worldModel.Entity) {
 	if entity.GetType() == worldModel.EntityTypePlayer {
-		player := entity.(*mapModule).Player
-		m.SendMsg(uint32(pb.MsgID_MSG_PlayerEnterResponse), &pb.PlayerEnterResponse{
+
+		player := entity.(*mapModule)
+		msg := &pb.PlayerEnterResponse{
 			PlayerDisplayInfo: player.ToPlayerDisplayInfo(),
 			MapInfo: &pb.MapInfo{
 				MapId:     player.Map.MapID,
 				Direction: player.Map.Direction,
 				X:         player.Map.PosX,
 				Y:         player.Map.PosY,
-			},
-		})
+			}}
+		msg.PlayerDisplayInfo.ActionId = player.GetActionState()
+		m.SendMsg(uint32(pb.MsgID_MSG_PlayerEnterResponse), msg)
 	}
 
 }
