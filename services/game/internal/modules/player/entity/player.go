@@ -28,6 +28,7 @@ type PlayerEntity struct {
 	module.ExperienceModule  // 直接嵌入经验模块
 	module.NotifyModule      // 直接嵌入通知模块
 	module.MapModule         // 直接嵌入地图模块
+	module.TitleModule       // 直接嵌入称号模块
 	conn                     engine.Connection
 	cache                    cache.Cache[uint32, *model.Player]
 	config                   *config.Config
@@ -37,7 +38,7 @@ type PlayerEntity struct {
 	FightID                  uint32    //战斗ID
 	StallID                  uint32    //摆摊ID
 	TradeID                  uint32    //交易ID
-	
+
 }
 
 // NewPlayerEntity 创建玩家实体
@@ -66,7 +67,7 @@ func NewPlayerEntity(player *model.Player, conn engine.Connection, config *confi
 	p.CultivationModule = module.NewCultivationModule(player, notify, p.update)
 	p.ExperienceModule = module.NewExperienceModule(player, notify, p.update, config)
 	p.MapModule = module.NewMapModule(player, p.SendMsg, p.update, eventbus)
-
+	p.TitleModule = module.NewTitleModule(player, notify, p.update)
 	// 设置连接属性
 	conn.SetPlayerID(player.ID)
 	player.LoginAt = time.Now()
@@ -91,7 +92,7 @@ func (p *PlayerEntity) LoginGame() error {
 
 // 发送消息
 func (p *PlayerEntity) SendMsg(msgID uint32, msg proto.Message) {
-	
+
 	if err := p.conn.SendProtoMsg(msgID, msg); err != nil {
 		log.Errorf("发送消息失败: %v", err)
 	}

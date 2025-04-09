@@ -163,7 +163,10 @@ func (s *PetService) ChangeDye(ctx context.Context, pet *model.Pet, dyeID int32)
 		},
 	})
 }
-
+//获取守护兽
+func (s *PetService) GetGuardian(ctx context.Context, ownerID uint32) (*model.Guardian, error) {
+	return s.guardianCache.Get(ctx, ownerID)
+}
 // Train 驯养宠物
 func (s *PetService) Train(ctx context.Context, pet *model.Pet) error {
 

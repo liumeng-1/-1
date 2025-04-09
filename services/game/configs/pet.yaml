@@ -39,6 +39,6 @@ level_exp_table: [
 #人物的宠物
 guardian:
   #初始宠物模型ID
-  model_id: 1
+  model_id: 1176
   #初始宠物名称
-  name: 生肖猪
+  name: 生肖狗

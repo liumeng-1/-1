@@ -9,6 +9,7 @@ option go_package = "server/services/game/internal/pb";
 option csharp_namespace = "Game.Network";
 import "common.proto";
 //######################################请求消息######################################
+
 //移动请求
 message MoveRequest {
     int32 x = 1;

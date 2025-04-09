@@ -26,8 +26,6 @@ type Service interface {
 	//获取指定类型实体
 	GetEntitiesByType(mapID int32, point types.Point, entityType model.EntityType) []model.Entity
 
-	//获取传送点
-	GetTransporterByID(mapID int32, transporterID uint32) (*model.TransporterEntity, bool)
 	//传送玩家
 	Transport(playerID uint32, mapID int32, transporterID uint32) error
 

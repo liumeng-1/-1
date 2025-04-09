@@ -118,6 +118,19 @@ var (
 	}
 )
 
+// TitleInfo 称谓信息
+type TitleInfo struct {
+	ID         int32     `bson:"id"`          // 称谓ID
+	CreateTime time.Time `bson:"create_time"` // 获得时间
+}
+
+// TitleEffect 称谓特效
+type TitleEffect struct {
+	ID         int32     `bson:"id"`          // 特效ID
+	CreateTime time.Time `bson:"create_time"` // 获得时间
+	ExpireTime time.Time `bson:"expire_time"` // 过期时间
+}
+
 // 境界状态
 type BoundaryType uint8
 
@@ -209,6 +222,8 @@ type Player struct {
 	Meridian    *Meridian          `bson:"meridian"`     // 奇经八脉
 	Formations  [11]bool           `bson:"formations"`   // 阵法系统
 	TeamLogoID  map[int32]bool     `bson:"team_logo_id"` // 队伍队标
+	Titles      []TitleInfo        `bson:"titles"`       // 拥有的称谓列表
+	TitleEffects []TitleEffect      `bson:"title_effects"` // 特效列表
 	// 时间相关
 	CreateAt   time.Time `bson:"create_at"`   // 创建时间
 	LoginAt    time.Time `bson:"login_at"`    // 登录时间
@@ -218,7 +233,6 @@ type Player struct {
 	// 动态计算字段
 	Attr *Attr `bson:"-"` // 动态计算字段不需要持久化
 }
-
 
 // NewPlayer 创建新玩家
 func NewPlayer(id uint32, accountID uint32, name string, modelInfo *ModelInfo, cfg *config.Config) *Player {
@@ -277,9 +291,11 @@ func NewPlayer(id uint32, accountID uint32, name string, modelInfo *ModelInfo, c
 			PosY:      cfg.PosY,
 			Direction: 0,
 		},
-		Skill:    NewPlayerSkills(),
-		Display:  NewDisplay(name, cfg.Title, modelInfo.ID),
-		Meridian: NewMeridian(),
+		Skill:       NewPlayerSkills(),
+		Display:     NewDisplay(name, cfg.Title, modelInfo.ID),
+		Titles:      []TitleInfo{{ID: cfg.Title, CreateTime: time.Now()}},
+		TitleEffects: []TitleEffect{},
+		Meridian:    NewMeridian(),
 		// 阵法系统
 		Formations: [11]bool{true, false, false, false, false, false, false, false, false, false, false},
 		// 境界状态

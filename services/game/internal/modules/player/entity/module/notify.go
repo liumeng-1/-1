@@ -2,7 +2,6 @@ package module
 
 import (
 	"gale/utils/eventbus"
-	"server/services/game/internal/common/types"
 	"server/services/game/internal/modules/player/model"
 	worldModel "server/services/game/internal/modules/world/model"
 	"server/services/game/internal/pb"
@@ -26,9 +25,7 @@ type NotifyModule interface {
 
 	//提示消息
 	Tip(msg string)
-	
-	
-	
+
 	//通知称谓列表变化
 	NotifyTitleListChange()
 	//通知称谓特效变化
@@ -62,8 +59,6 @@ func NewNotifyModule(player *model.Player, sendMsg SendMsgFunc, eventbus eventbu
 	}
 }
 
-
-
 func (s *notifyModule) Tip(msg string) {
 	s.sendMsg(uint32(pb.MsgID_MSG_TipResponse), &pb.TipResponse{
 		Message: msg,
@@ -83,11 +78,11 @@ func (s *notifyModule) NotifyDisplayInfo() {
 func (s *notifyModule) NotifyTitleEffectChange() {
 	// 构造特效更新消息
 	effectMsg := &pb.TitleEffectResponse{
-		Effects: make([]*pb.TitleEffect, 0, len(s.Display.Effects)),
+		Effects: make([]*pb.TitleEffect, 0, len(s.TitleEffects)),
 	}
 
 	// 添加特效列表
-	for _, effect := range s.Display.Effects {
+	for _, effect := range s.TitleEffects {
 		effectMsg.Effects = append(effectMsg.Effects, &pb.TitleEffect{
 			Id:         effect.ID,
 			CreateTime: effect.CreateTime.Unix(),
@@ -100,10 +95,10 @@ func (s *notifyModule) NotifyTitleEffectChange() {
 func (s *notifyModule) NotifyTitleListChange() {
 	// 构造称谓更新消息
 	titleMsg := &pb.TitleResponse{
-		Titles: make([]int32, 0, len(s.Display.Titles)),
+		Titles: make([]int32, 0, len(s.Titles)),
 	}
 	// 添加称谓列表
-	for _, title := range s.Display.Titles {
+	for _, title := range s.Titles {
 		titleMsg.Titles = append(titleMsg.Titles, title.ID)
 	}
 	// 发送消息
@@ -275,9 +270,4 @@ func (s *notifyModule) NotifyMapSendChat(msg string) {
 	s.eventbus.Publish("world.NotifyArea", s.Map.MapID, s, func(viewer worldModel.ViewerEntity) {
 		//TODO 	发给客户端周围玩家需要更新的信息
 	})
-}
-
-// 移动
-func (s *notifyModule) NotifyMove(id uint32, pos types.Point) {
-
 }

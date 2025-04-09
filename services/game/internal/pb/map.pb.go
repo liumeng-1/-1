@@ -21,7 +21,113 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// ########################## 响应消息 ##########################
+// ########################## 请求消息 ##########################
+// 进入传送圈
+type EnterTransporterRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TransporterId uint32                 `protobuf:"varint,1,opt,name=transporter_id,json=transporterId,proto3" json:"transporter_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EnterTransporterRequest) Reset() {
+	*x = EnterTransporterRequest{}
+	mi := &file_map_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EnterTransporterRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EnterTransporterRequest) ProtoMessage() {}
+
+func (x *EnterTransporterRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_map_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EnterTransporterRequest.ProtoReflect.Descriptor instead.
+func (*EnterTransporterRequest) Descriptor() ([]byte, []int) {
+	return file_map_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *EnterTransporterRequest) GetTransporterId() uint32 {
+	if x != nil {
+		return x.TransporterId
+	}
+	return 0
+}
+
+// 停止移动
+type StopMoveRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Direction     int32                  `protobuf:"varint,1,opt,name=direction,proto3" json:"direction,omitempty"`
+	X             int32                  `protobuf:"varint,2,opt,name=x,proto3" json:"x,omitempty"`
+	Y             int32                  `protobuf:"varint,3,opt,name=y,proto3" json:"y,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopMoveRequest) Reset() {
+	*x = StopMoveRequest{}
+	mi := &file_map_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopMoveRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopMoveRequest) ProtoMessage() {}
+
+func (x *StopMoveRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_map_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopMoveRequest.ProtoReflect.Descriptor instead.
+func (*StopMoveRequest) Descriptor() ([]byte, []int) {
+	return file_map_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *StopMoveRequest) GetDirection() int32 {
+	if x != nil {
+		return x.Direction
+	}
+	return 0
+}
+
+func (x *StopMoveRequest) GetX() int32 {
+	if x != nil {
+		return x.X
+	}
+	return 0
+}
+
+func (x *StopMoveRequest) GetY() int32 {
+	if x != nil {
+		return x.Y
+	}
+	return 0
+}
+
 // 更新坐标
 type UpdatePositionRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -33,7 +139,7 @@ type UpdatePositionRequest struct {
 
 func (x *UpdatePositionRequest) Reset() {
 	*x = UpdatePositionRequest{}
-	mi := &file_map_proto_msgTypes[0]
+	mi := &file_map_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -45,7 +151,7 @@ func (x *UpdatePositionRequest) String() string {
 func (*UpdatePositionRequest) ProtoMessage() {}
 
 func (x *UpdatePositionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[0]
+	mi := &file_map_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -58,7 +164,7 @@ func (x *UpdatePositionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePositionRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePositionRequest) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{0}
+	return file_map_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *UpdatePositionRequest) GetX() int32 {
@@ -75,6 +181,51 @@ func (x *UpdatePositionRequest) GetY() int32 {
 	return 0
 }
 
+// NPC对话
+type NpcDialogueRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NpcId         uint32                 `protobuf:"varint,1,opt,name=npc_id,json=npcId,proto3" json:"npc_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NpcDialogueRequest) Reset() {
+	*x = NpcDialogueRequest{}
+	mi := &file_map_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NpcDialogueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NpcDialogueRequest) ProtoMessage() {}
+
+func (x *NpcDialogueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_map_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NpcDialogueRequest.ProtoReflect.Descriptor instead.
+func (*NpcDialogueRequest) Descriptor() ([]byte, []int) {
+	return file_map_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *NpcDialogueRequest) GetNpcId() uint32 {
+	if x != nil {
+		return x.NpcId
+	}
+	return 0
+}
+
 // 添加玩家
 type PlayerEnterResponse struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
@@ -86,7 +237,7 @@ type PlayerEnterResponse struct {
 
 func (x *PlayerEnterResponse) Reset() {
 	*x = PlayerEnterResponse{}
-	mi := &file_map_proto_msgTypes[1]
+	mi := &file_map_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -98,7 +249,7 @@ func (x *PlayerEnterResponse) String() string {
 func (*PlayerEnterResponse) ProtoMessage() {}
 
 func (x *PlayerEnterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[1]
+	mi := &file_map_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -111,7 +262,7 @@ func (x *PlayerEnterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlayerEnterResponse.ProtoReflect.Descriptor instead.
 func (*PlayerEnterResponse) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{1}
+	return file_map_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PlayerEnterResponse) GetPlayerDisplayInfo() *PlayerDisplayInfo {
@@ -138,7 +289,7 @@ type EntityLeaveResponse struct {
 
 func (x *EntityLeaveResponse) Reset() {
 	*x = EntityLeaveResponse{}
-	mi := &file_map_proto_msgTypes[2]
+	mi := &file_map_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -150,7 +301,7 @@ func (x *EntityLeaveResponse) String() string {
 func (*EntityLeaveResponse) ProtoMessage() {}
 
 func (x *EntityLeaveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[2]
+	mi := &file_map_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -163,7 +314,7 @@ func (x *EntityLeaveResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EntityLeaveResponse.ProtoReflect.Descriptor instead.
 func (*EntityLeaveResponse) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{2}
+	return file_map_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EntityLeaveResponse) GetId() uint32 {
@@ -173,179 +324,28 @@ func (x *EntityLeaveResponse) GetId() uint32 {
 	return 0
 }
 
-// 停止移动
-type StopMoveRequest struct {
+// 切换地图
+type ChangeMapResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Direction     int32                  `protobuf:"varint,1,opt,name=direction,proto3" json:"direction,omitempty"`
-	X             int32                  `protobuf:"varint,2,opt,name=x,proto3" json:"x,omitempty"`
-	Y             int32                  `protobuf:"varint,3,opt,name=y,proto3" json:"y,omitempty"`
+	MapInfo       *MapInfo               `protobuf:"bytes,1,opt,name=map_info,json=mapInfo,proto3" json:"map_info,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *StopMoveRequest) Reset() {
-	*x = StopMoveRequest{}
-	mi := &file_map_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StopMoveRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StopMoveRequest) ProtoMessage() {}
-
-func (x *StopMoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use StopMoveRequest.ProtoReflect.Descriptor instead.
-func (*StopMoveRequest) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *StopMoveRequest) GetDirection() int32 {
-	if x != nil {
-		return x.Direction
-	}
-	return 0
-}
-
-func (x *StopMoveRequest) GetX() int32 {
-	if x != nil {
-		return x.X
-	}
-	return 0
-}
-
-func (x *StopMoveRequest) GetY() int32 {
-	if x != nil {
-		return x.Y
-	}
-	return 0
-}
-
-// 添加npc
-type AddNPCResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MapNpcInfo    *MapNPCInfo            `protobuf:"bytes,1,opt,name=map_npc_info,json=mapNpcInfo,proto3" json:"map_npc_info,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AddNPCResponse) Reset() {
-	*x = AddNPCResponse{}
-	mi := &file_map_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AddNPCResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AddNPCResponse) ProtoMessage() {}
-
-func (x *AddNPCResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AddNPCResponse.ProtoReflect.Descriptor instead.
-func (*AddNPCResponse) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *AddNPCResponse) GetMapNpcInfo() *MapNPCInfo {
-	if x != nil {
-		return x.MapNpcInfo
-	}
-	return nil
-}
-
-// 添加传送点
-type AddTransporterResponse struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	MapTransporterInfo *MapTransporterInfo    `protobuf:"bytes,1,opt,name=map_transporter_info,json=mapTransporterInfo,proto3" json:"map_transporter_info,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *AddTransporterResponse) Reset() {
-	*x = AddTransporterResponse{}
-	mi := &file_map_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AddTransporterResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AddTransporterResponse) ProtoMessage() {}
-
-func (x *AddTransporterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AddTransporterResponse.ProtoReflect.Descriptor instead.
-func (*AddTransporterResponse) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *AddTransporterResponse) GetMapTransporterInfo() *MapTransporterInfo {
-	if x != nil {
-		return x.MapTransporterInfo
-	}
-	return nil
-}
-
-// 移除npc
-type RemoveNPCResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NpcId         uint32                 `protobuf:"varint,1,opt,name=npc_id,json=npcId,proto3" json:"npc_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RemoveNPCResponse) Reset() {
-	*x = RemoveNPCResponse{}
+func (x *ChangeMapResponse) Reset() {
+	*x = ChangeMapResponse{}
 	mi := &file_map_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RemoveNPCResponse) String() string {
+func (x *ChangeMapResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RemoveNPCResponse) ProtoMessage() {}
+func (*ChangeMapResponse) ProtoMessage() {}
 
-func (x *RemoveNPCResponse) ProtoReflect() protoreflect.Message {
+func (x *ChangeMapResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_map_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -357,40 +357,46 @@ func (x *RemoveNPCResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RemoveNPCResponse.ProtoReflect.Descriptor instead.
-func (*RemoveNPCResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ChangeMapResponse.ProtoReflect.Descriptor instead.
+func (*ChangeMapResponse) Descriptor() ([]byte, []int) {
 	return file_map_proto_rawDescGZIP(), []int{6}
 }
 
-func (x *RemoveNPCResponse) GetNpcId() uint32 {
+func (x *ChangeMapResponse) GetMapInfo() *MapInfo {
 	if x != nil {
-		return x.NpcId
+		return x.MapInfo
 	}
-	return 0
+	return nil
 }
 
-// 移除传送点
-type RemoveTransporterResponse struct {
+// npc对话响应
+type NpcDialogueResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	TransporterId uint32                 `protobuf:"varint,1,opt,name=transporter_id,json=transporterId,proto3" json:"transporter_id,omitempty"`
+	NpcId         uint32                 `protobuf:"varint,1,opt,name=npc_id,json=npcId,proto3" json:"npc_id,omitempty"`
+	DialogId      int32                  `protobuf:"varint,2,opt,name=dialog_id,json=dialogId,proto3" json:"dialog_id,omitempty"`            //0代表客户端会从npc中对应的数据表中获取对话文本 -1代表自定义的对话id
+	IsNpc         bool                   `protobuf:"varint,3,opt,name=is_npc,json=isNpc,proto3" json:"is_npc,omitempty"`                     //是否是npc头像还是玩家头像
+	DialogueText  string                 `protobuf:"bytes,4,opt,name=dialogue_text,json=dialogueText,proto3" json:"dialogue_text,omitempty"` //对话文本 |分割 用于随机对话
+	Next          int32                  `protobuf:"varint,5,opt,name=next,proto3" json:"next,omitempty"`                                    //下一个对话ID
+	EventId       int32                  `protobuf:"varint,6,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`               //对话结束以后 发给服务端的事件
+	Options       string                 `protobuf:"bytes,7,opt,name=options,proto3" json:"options,omitempty"`                               //对话选项 |分割 对应ID事件-分割
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *RemoveTransporterResponse) Reset() {
-	*x = RemoveTransporterResponse{}
+func (x *NpcDialogueResponse) Reset() {
+	*x = NpcDialogueResponse{}
 	mi := &file_map_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *RemoveTransporterResponse) String() string {
+func (x *NpcDialogueResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*RemoveTransporterResponse) ProtoMessage() {}
+func (*NpcDialogueResponse) ProtoMessage() {}
 
-func (x *RemoveTransporterResponse) ProtoReflect() protoreflect.Message {
+func (x *NpcDialogueResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_map_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -402,409 +408,108 @@ func (x *RemoveTransporterResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use RemoveTransporterResponse.ProtoReflect.Descriptor instead.
-func (*RemoveTransporterResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use NpcDialogueResponse.ProtoReflect.Descriptor instead.
+func (*NpcDialogueResponse) Descriptor() ([]byte, []int) {
 	return file_map_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *RemoveTransporterResponse) GetTransporterId() uint32 {
-	if x != nil {
-		return x.TransporterId
-	}
-	return 0
-}
-
-// 更新玩家
-type UpdatePlayerResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MapPlayerInfo *MapPlayerInfo         `protobuf:"bytes,1,opt,name=map_player_info,json=mapPlayerInfo,proto3" json:"map_player_info,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdatePlayerResponse) Reset() {
-	*x = UpdatePlayerResponse{}
-	mi := &file_map_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdatePlayerResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdatePlayerResponse) ProtoMessage() {}
-
-func (x *UpdatePlayerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdatePlayerResponse.ProtoReflect.Descriptor instead.
-func (*UpdatePlayerResponse) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *UpdatePlayerResponse) GetMapPlayerInfo() *MapPlayerInfo {
-	if x != nil {
-		return x.MapPlayerInfo
-	}
-	return nil
-}
-
-// 更新npc
-type UpdateNPCResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MapNpcInfo    *MapNPCInfo            `protobuf:"bytes,1,opt,name=map_npc_info,json=mapNpcInfo,proto3" json:"map_npc_info,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateNPCResponse) Reset() {
-	*x = UpdateNPCResponse{}
-	mi := &file_map_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateNPCResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateNPCResponse) ProtoMessage() {}
-
-func (x *UpdateNPCResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateNPCResponse.ProtoReflect.Descriptor instead.
-func (*UpdateNPCResponse) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{9}
-}
-
-func (x *UpdateNPCResponse) GetMapNpcInfo() *MapNPCInfo {
-	if x != nil {
-		return x.MapNpcInfo
-	}
-	return nil
-}
-
-// 更新传送点
-type UpdateTransporterResponse struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	MapTransporterInfo *MapTransporterInfo    `protobuf:"bytes,1,opt,name=map_transporter_info,json=mapTransporterInfo,proto3" json:"map_transporter_info,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *UpdateTransporterResponse) Reset() {
-	*x = UpdateTransporterResponse{}
-	mi := &file_map_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateTransporterResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateTransporterResponse) ProtoMessage() {}
-
-func (x *UpdateTransporterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[10]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateTransporterResponse.ProtoReflect.Descriptor instead.
-func (*UpdateTransporterResponse) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *UpdateTransporterResponse) GetMapTransporterInfo() *MapTransporterInfo {
-	if x != nil {
-		return x.MapTransporterInfo
-	}
-	return nil
-}
-
-// ########################## 消息定义 ##########################
-// 地图玩家信息
-type MapPlayerInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PlayerId      uint32                 `protobuf:"varint,1,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	X             int32                  `protobuf:"varint,2,opt,name=x,proto3" json:"x,omitempty"`
-	Y             int32                  `protobuf:"varint,3,opt,name=y,proto3" json:"y,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MapPlayerInfo) Reset() {
-	*x = MapPlayerInfo{}
-	mi := &file_map_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MapPlayerInfo) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MapPlayerInfo) ProtoMessage() {}
-
-func (x *MapPlayerInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[11]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MapPlayerInfo.ProtoReflect.Descriptor instead.
-func (*MapPlayerInfo) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *MapPlayerInfo) GetPlayerId() uint32 {
-	if x != nil {
-		return x.PlayerId
-	}
-	return 0
-}
-
-func (x *MapPlayerInfo) GetX() int32 {
-	if x != nil {
-		return x.X
-	}
-	return 0
-}
-
-func (x *MapPlayerInfo) GetY() int32 {
-	if x != nil {
-		return x.Y
-	}
-	return 0
-}
-
-// 地图npc信息
-type MapNPCInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NpcId         uint32                 `protobuf:"varint,1,opt,name=npc_id,json=npcId,proto3" json:"npc_id,omitempty"`
-	X             int32                  `protobuf:"varint,2,opt,name=x,proto3" json:"x,omitempty"`
-	Y             int32                  `protobuf:"varint,3,opt,name=y,proto3" json:"y,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MapNPCInfo) Reset() {
-	*x = MapNPCInfo{}
-	mi := &file_map_proto_msgTypes[12]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MapNPCInfo) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MapNPCInfo) ProtoMessage() {}
-
-func (x *MapNPCInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[12]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MapNPCInfo.ProtoReflect.Descriptor instead.
-func (*MapNPCInfo) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{12}
-}
-
-func (x *MapNPCInfo) GetNpcId() uint32 {
+func (x *NpcDialogueResponse) GetNpcId() uint32 {
 	if x != nil {
 		return x.NpcId
 	}
 	return 0
 }
 
-func (x *MapNPCInfo) GetX() int32 {
+func (x *NpcDialogueResponse) GetDialogId() int32 {
 	if x != nil {
-		return x.X
+		return x.DialogId
 	}
 	return 0
 }
 
-func (x *MapNPCInfo) GetY() int32 {
+func (x *NpcDialogueResponse) GetIsNpc() bool {
 	if x != nil {
-		return x.Y
+		return x.IsNpc
+	}
+	return false
+}
+
+func (x *NpcDialogueResponse) GetDialogueText() string {
+	if x != nil {
+		return x.DialogueText
+	}
+	return ""
+}
+
+func (x *NpcDialogueResponse) GetNext() int32 {
+	if x != nil {
+		return x.Next
 	}
 	return 0
 }
 
-// 地图传送点信息
-type MapTransporterInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	TransporterId uint32                 `protobuf:"varint,1,opt,name=transporter_id,json=transporterId,proto3" json:"transporter_id,omitempty"`
-	X             float32                `protobuf:"fixed32,2,opt,name=x,proto3" json:"x,omitempty"`
-	Y             float32                `protobuf:"fixed32,3,opt,name=y,proto3" json:"y,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MapTransporterInfo) Reset() {
-	*x = MapTransporterInfo{}
-	mi := &file_map_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MapTransporterInfo) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MapTransporterInfo) ProtoMessage() {}
-
-func (x *MapTransporterInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_map_proto_msgTypes[13]
+func (x *NpcDialogueResponse) GetEventId() int32 {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MapTransporterInfo.ProtoReflect.Descriptor instead.
-func (*MapTransporterInfo) Descriptor() ([]byte, []int) {
-	return file_map_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *MapTransporterInfo) GetTransporterId() uint32 {
-	if x != nil {
-		return x.TransporterId
+		return x.EventId
 	}
 	return 0
 }
 
-func (x *MapTransporterInfo) GetX() float32 {
+func (x *NpcDialogueResponse) GetOptions() string {
 	if x != nil {
-		return x.X
+		return x.Options
 	}
-	return 0
-}
-
-func (x *MapTransporterInfo) GetY() float32 {
-	if x != nil {
-		return x.Y
-	}
-	return 0
+	return ""
 }
 
 var File_map_proto protoreflect.FileDescriptor
 
 var file_map_proto_rawDesc = string([]byte{
 	0x0a, 0x09, 0x6d, 0x61, 0x70, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x12, 0x02, 0x70, 0x62, 0x1a,
-	0x0c, 0x63, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0x33, 0x0a,
-	0x15, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x50, 0x6f, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x52,
-	0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x0c, 0x0a, 0x01, 0x78, 0x18, 0x01, 0x20, 0x01, 0x28,
-	0x05, 0x52, 0x01, 0x78, 0x12, 0x0c, 0x0a, 0x01, 0x79, 0x18, 0x02, 0x20, 0x01, 0x28, 0x05, 0x52,
-	0x01, 0x79, 0x22, 0x84, 0x01, 0x0a, 0x13, 0x50, 0x6c, 0x61, 0x79, 0x65, 0x72, 0x45, 0x6e, 0x74,
-	0x65, 0x72, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x45, 0x0a, 0x13, 0x70, 0x6c,
-	0x61, 0x79, 0x65, 0x72, 0x5f, 0x64, 0x69, 0x73, 0x70, 0x6c, 0x61, 0x79, 0x5f, 0x69, 0x6e, 0x66,
-	0x6f, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x15, 0x2e, 0x70, 0x62, 0x2e, 0x50, 0x6c, 0x61,
-	0x79, 0x65, 0x72, 0x44, 0x69, 0x73, 0x70, 0x6c, 0x61, 0x79, 0x49, 0x6e, 0x66, 0x6f, 0x52, 0x11,
-	0x70, 0x6c, 0x61, 0x79, 0x65, 0x72, 0x44, 0x69, 0x73, 0x70, 0x6c, 0x61, 0x79, 0x49, 0x6e, 0x66,
-	0x6f, 0x12, 0x26, 0x0a, 0x08, 0x6d, 0x61, 0x70, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x18, 0x02, 0x20,
+	0x0c, 0x63, 0x6f, 0x6d, 0x6d, 0x6f, 0x6e, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0x40, 0x0a,
+	0x17, 0x45, 0x6e, 0x74, 0x65, 0x72, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65,
+	0x72, 0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x25, 0x0a, 0x0e, 0x74, 0x72, 0x61, 0x6e,
+	0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d,
+	0x52, 0x0d, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x49, 0x64, 0x22,
+	0x4b, 0x0a, 0x0f, 0x53, 0x74, 0x6f, 0x70, 0x4d, 0x6f, 0x76, 0x65, 0x52, 0x65, 0x71, 0x75, 0x65,
+	0x73, 0x74, 0x12, 0x1c, 0x0a, 0x09, 0x64, 0x69, 0x72, 0x65, 0x63, 0x74, 0x69, 0x6f, 0x6e, 0x18,
+	0x01, 0x20, 0x01, 0x28, 0x05, 0x52, 0x09, 0x64, 0x69, 0x72, 0x65, 0x63, 0x74, 0x69, 0x6f, 0x6e,
+	0x12, 0x0c, 0x0a, 0x01, 0x78, 0x18, 0x02, 0x20, 0x01, 0x28, 0x05, 0x52, 0x01, 0x78, 0x12, 0x0c,
+	0x0a, 0x01, 0x79, 0x18, 0x03, 0x20, 0x01, 0x28, 0x05, 0x52, 0x01, 0x79, 0x22, 0x33, 0x0a, 0x15,
+	0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x50, 0x6f, 0x73, 0x69, 0x74, 0x69, 0x6f, 0x6e, 0x52, 0x65,
+	0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x0c, 0x0a, 0x01, 0x78, 0x18, 0x01, 0x20, 0x01, 0x28, 0x05,
+	0x52, 0x01, 0x78, 0x12, 0x0c, 0x0a, 0x01, 0x79, 0x18, 0x02, 0x20, 0x01, 0x28, 0x05, 0x52, 0x01,
+	0x79, 0x22, 0x2b, 0x0a, 0x12, 0x4e, 0x70, 0x63, 0x44, 0x69, 0x61, 0x6c, 0x6f, 0x67, 0x75, 0x65,
+	0x52, 0x65, 0x71, 0x75, 0x65, 0x73, 0x74, 0x12, 0x15, 0x0a, 0x06, 0x6e, 0x70, 0x63, 0x5f, 0x69,
+	0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x05, 0x6e, 0x70, 0x63, 0x49, 0x64, 0x22, 0x84,
+	0x01, 0x0a, 0x13, 0x50, 0x6c, 0x61, 0x79, 0x65, 0x72, 0x45, 0x6e, 0x74, 0x65, 0x72, 0x52, 0x65,
+	0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x45, 0x0a, 0x13, 0x70, 0x6c, 0x61, 0x79, 0x65, 0x72,
+	0x5f, 0x64, 0x69, 0x73, 0x70, 0x6c, 0x61, 0x79, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x18, 0x01, 0x20,
+	0x01, 0x28, 0x0b, 0x32, 0x15, 0x2e, 0x70, 0x62, 0x2e, 0x50, 0x6c, 0x61, 0x79, 0x65, 0x72, 0x44,
+	0x69, 0x73, 0x70, 0x6c, 0x61, 0x79, 0x49, 0x6e, 0x66, 0x6f, 0x52, 0x11, 0x70, 0x6c, 0x61, 0x79,
+	0x65, 0x72, 0x44, 0x69, 0x73, 0x70, 0x6c, 0x61, 0x79, 0x49, 0x6e, 0x66, 0x6f, 0x12, 0x26, 0x0a,
+	0x08, 0x6d, 0x61, 0x70, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x18, 0x02, 0x20, 0x01, 0x28, 0x0b, 0x32,
+	0x0b, 0x2e, 0x70, 0x62, 0x2e, 0x4d, 0x61, 0x70, 0x49, 0x6e, 0x66, 0x6f, 0x52, 0x07, 0x6d, 0x61,
+	0x70, 0x49, 0x6e, 0x66, 0x6f, 0x22, 0x25, 0x0a, 0x13, 0x45, 0x6e, 0x74, 0x69, 0x74, 0x79, 0x4c,
+	0x65, 0x61, 0x76, 0x65, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x0e, 0x0a, 0x02,
+	0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x02, 0x69, 0x64, 0x22, 0x3b, 0x0a, 0x11,
+	0x43, 0x68, 0x61, 0x6e, 0x67, 0x65, 0x4d, 0x61, 0x70, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73,
+	0x65, 0x12, 0x26, 0x0a, 0x08, 0x6d, 0x61, 0x70, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x18, 0x01, 0x20,
 	0x01, 0x28, 0x0b, 0x32, 0x0b, 0x2e, 0x70, 0x62, 0x2e, 0x4d, 0x61, 0x70, 0x49, 0x6e, 0x66, 0x6f,
-	0x52, 0x07, 0x6d, 0x61, 0x70, 0x49, 0x6e, 0x66, 0x6f, 0x22, 0x25, 0x0a, 0x13, 0x45, 0x6e, 0x74,
-	0x69, 0x74, 0x79, 0x4c, 0x65, 0x61, 0x76, 0x65, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65,
-	0x12, 0x0e, 0x0a, 0x02, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x02, 0x69, 0x64,
-	0x22, 0x4b, 0x0a, 0x0f, 0x53, 0x74, 0x6f, 0x70, 0x4d, 0x6f, 0x76, 0x65, 0x52, 0x65, 0x71, 0x75,
-	0x65, 0x73, 0x74, 0x12, 0x1c, 0x0a, 0x09, 0x64, 0x69, 0x72, 0x65, 0x63, 0x74, 0x69, 0x6f, 0x6e,
-	0x18, 0x01, 0x20, 0x01, 0x28, 0x05, 0x52, 0x09, 0x64, 0x69, 0x72, 0x65, 0x63, 0x74, 0x69, 0x6f,
-	0x6e, 0x12, 0x0c, 0x0a, 0x01, 0x78, 0x18, 0x02, 0x20, 0x01, 0x28, 0x05, 0x52, 0x01, 0x78, 0x12,
-	0x0c, 0x0a, 0x01, 0x79, 0x18, 0x03, 0x20, 0x01, 0x28, 0x05, 0x52, 0x01, 0x79, 0x22, 0x42, 0x0a,
-	0x0e, 0x41, 0x64, 0x64, 0x4e, 0x50, 0x43, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12,
-	0x30, 0x0a, 0x0c, 0x6d, 0x61, 0x70, 0x5f, 0x6e, 0x70, 0x63, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x18,
-	0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x0e, 0x2e, 0x70, 0x62, 0x2e, 0x4d, 0x61, 0x70, 0x4e, 0x50,
-	0x43, 0x49, 0x6e, 0x66, 0x6f, 0x52, 0x0a, 0x6d, 0x61, 0x70, 0x4e, 0x70, 0x63, 0x49, 0x6e, 0x66,
-	0x6f, 0x22, 0x62, 0x0a, 0x16, 0x41, 0x64, 0x64, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72,
-	0x74, 0x65, 0x72, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x48, 0x0a, 0x14, 0x6d,
-	0x61, 0x70, 0x5f, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x5f, 0x69,
-	0x6e, 0x66, 0x6f, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x16, 0x2e, 0x70, 0x62, 0x2e, 0x4d,
-	0x61, 0x70, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x49, 0x6e, 0x66,
-	0x6f, 0x52, 0x12, 0x6d, 0x61, 0x70, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65,
-	0x72, 0x49, 0x6e, 0x66, 0x6f, 0x22, 0x2a, 0x0a, 0x11, 0x52, 0x65, 0x6d, 0x6f, 0x76, 0x65, 0x4e,
-	0x50, 0x43, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x15, 0x0a, 0x06, 0x6e, 0x70,
-	0x63, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x05, 0x6e, 0x70, 0x63, 0x49,
-	0x64, 0x22, 0x42, 0x0a, 0x19, 0x52, 0x65, 0x6d, 0x6f, 0x76, 0x65, 0x54, 0x72, 0x61, 0x6e, 0x73,
-	0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x25,
-	0x0a, 0x0e, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x5f, 0x69, 0x64,
-	0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x0d, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72,
-	0x74, 0x65, 0x72, 0x49, 0x64, 0x22, 0x51, 0x0a, 0x14, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x50,
-	0x6c, 0x61, 0x79, 0x65, 0x72, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x39, 0x0a,
-	0x0f, 0x6d, 0x61, 0x70, 0x5f, 0x70, 0x6c, 0x61, 0x79, 0x65, 0x72, 0x5f, 0x69, 0x6e, 0x66, 0x6f,
-	0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x11, 0x2e, 0x70, 0x62, 0x2e, 0x4d, 0x61, 0x70, 0x50,
-	0x6c, 0x61, 0x79, 0x65, 0x72, 0x49, 0x6e, 0x66, 0x6f, 0x52, 0x0d, 0x6d, 0x61, 0x70, 0x50, 0x6c,
-	0x61, 0x79, 0x65, 0x72, 0x49, 0x6e, 0x66, 0x6f, 0x22, 0x45, 0x0a, 0x11, 0x55, 0x70, 0x64, 0x61,
-	0x74, 0x65, 0x4e, 0x50, 0x43, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x30, 0x0a,
-	0x0c, 0x6d, 0x61, 0x70, 0x5f, 0x6e, 0x70, 0x63, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x18, 0x01, 0x20,
-	0x01, 0x28, 0x0b, 0x32, 0x0e, 0x2e, 0x70, 0x62, 0x2e, 0x4d, 0x61, 0x70, 0x4e, 0x50, 0x43, 0x49,
-	0x6e, 0x66, 0x6f, 0x52, 0x0a, 0x6d, 0x61, 0x70, 0x4e, 0x70, 0x63, 0x49, 0x6e, 0x66, 0x6f, 0x22,
-	0x65, 0x0a, 0x19, 0x55, 0x70, 0x64, 0x61, 0x74, 0x65, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f,
-	0x72, 0x74, 0x65, 0x72, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73, 0x65, 0x12, 0x48, 0x0a, 0x14,
-	0x6d, 0x61, 0x70, 0x5f, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x5f,
-	0x69, 0x6e, 0x66, 0x6f, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x16, 0x2e, 0x70, 0x62, 0x2e,
-	0x4d, 0x61, 0x70, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x49, 0x6e,
-	0x66, 0x6f, 0x52, 0x12, 0x6d, 0x61, 0x70, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74,
-	0x65, 0x72, 0x49, 0x6e, 0x66, 0x6f, 0x22, 0x48, 0x0a, 0x0d, 0x4d, 0x61, 0x70, 0x50, 0x6c, 0x61,
-	0x79, 0x65, 0x72, 0x49, 0x6e, 0x66, 0x6f, 0x12, 0x1b, 0x0a, 0x09, 0x70, 0x6c, 0x61, 0x79, 0x65,
-	0x72, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x08, 0x70, 0x6c, 0x61, 0x79,
-	0x65, 0x72, 0x49, 0x64, 0x12, 0x0c, 0x0a, 0x01, 0x78, 0x18, 0x02, 0x20, 0x01, 0x28, 0x05, 0x52,
-	0x01, 0x78, 0x12, 0x0c, 0x0a, 0x01, 0x79, 0x18, 0x03, 0x20, 0x01, 0x28, 0x05, 0x52, 0x01, 0x79,
-	0x22, 0x3f, 0x0a, 0x0a, 0x4d, 0x61, 0x70, 0x4e, 0x50, 0x43, 0x49, 0x6e, 0x66, 0x6f, 0x12, 0x15,
-	0x0a, 0x06, 0x6e, 0x70, 0x63, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52, 0x05,
-	0x6e, 0x70, 0x63, 0x49, 0x64, 0x12, 0x0c, 0x0a, 0x01, 0x78, 0x18, 0x02, 0x20, 0x01, 0x28, 0x05,
-	0x52, 0x01, 0x78, 0x12, 0x0c, 0x0a, 0x01, 0x79, 0x18, 0x03, 0x20, 0x01, 0x28, 0x05, 0x52, 0x01,
-	0x79, 0x22, 0x57, 0x0a, 0x12, 0x4d, 0x61, 0x70, 0x54, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72,
-	0x74, 0x65, 0x72, 0x49, 0x6e, 0x66, 0x6f, 0x12, 0x25, 0x0a, 0x0e, 0x74, 0x72, 0x61, 0x6e, 0x73,
-	0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0d, 0x52,
-	0x0d, 0x74, 0x72, 0x61, 0x6e, 0x73, 0x70, 0x6f, 0x72, 0x74, 0x65, 0x72, 0x49, 0x64, 0x12, 0x0c,
-	0x0a, 0x01, 0x78, 0x18, 0x02, 0x20, 0x01, 0x28, 0x02, 0x52, 0x01, 0x78, 0x12, 0x0c, 0x0a, 0x01,
-	0x79, 0x18, 0x03, 0x20, 0x01, 0x28, 0x02, 0x52, 0x01, 0x79, 0x42, 0x31, 0x5a, 0x20, 0x73, 0x65,
+	0x52, 0x07, 0x6d, 0x61, 0x70, 0x49, 0x6e, 0x66, 0x6f, 0x22, 0xce, 0x01, 0x0a, 0x13, 0x4e, 0x70,
+	0x63, 0x44, 0x69, 0x61, 0x6c, 0x6f, 0x67, 0x75, 0x65, 0x52, 0x65, 0x73, 0x70, 0x6f, 0x6e, 0x73,
+	0x65, 0x12, 0x15, 0x0a, 0x06, 0x6e, 0x70, 0x63, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28,
+	0x0d, 0x52, 0x05, 0x6e, 0x70, 0x63, 0x49, 0x64, 0x12, 0x1b, 0x0a, 0x09, 0x64, 0x69, 0x61, 0x6c,
+	0x6f, 0x67, 0x5f, 0x69, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x05, 0x52, 0x08, 0x64, 0x69, 0x61,
+	0x6c, 0x6f, 0x67, 0x49, 0x64, 0x12, 0x15, 0x0a, 0x06, 0x69, 0x73, 0x5f, 0x6e, 0x70, 0x63, 0x18,
+	0x03, 0x20, 0x01, 0x28, 0x08, 0x52, 0x05, 0x69, 0x73, 0x4e, 0x70, 0x63, 0x12, 0x23, 0x0a, 0x0d,
+	0x64, 0x69, 0x61, 0x6c, 0x6f, 0x67, 0x75, 0x65, 0x5f, 0x74, 0x65, 0x78, 0x74, 0x18, 0x04, 0x20,
+	0x01, 0x28, 0x09, 0x52, 0x0c, 0x64, 0x69, 0x61, 0x6c, 0x6f, 0x67, 0x75, 0x65, 0x54, 0x65, 0x78,
+	0x74, 0x12, 0x12, 0x0a, 0x04, 0x6e, 0x65, 0x78, 0x74, 0x18, 0x05, 0x20, 0x01, 0x28, 0x05, 0x52,
+	0x04, 0x6e, 0x65, 0x78, 0x74, 0x12, 0x19, 0x0a, 0x08, 0x65, 0x76, 0x65, 0x6e, 0x74, 0x5f, 0x69,
+	0x64, 0x18, 0x06, 0x20, 0x01, 0x28, 0x05, 0x52, 0x07, 0x65, 0x76, 0x65, 0x6e, 0x74, 0x49, 0x64,
+	0x12, 0x18, 0x0a, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x18, 0x07, 0x20, 0x01, 0x28,
+	0x09, 0x52, 0x07, 0x6f, 0x70, 0x74, 0x69, 0x6f, 0x6e, 0x73, 0x42, 0x31, 0x5a, 0x20, 0x73, 0x65,
 	0x72, 0x76, 0x65, 0x72, 0x2f, 0x73, 0x65, 0x72, 0x76, 0x69, 0x63, 0x65, 0x73, 0x2f, 0x67, 0x61,
 	0x6d, 0x65, 0x2f, 0x69, 0x6e, 0x74, 0x65, 0x72, 0x6e, 0x61, 0x6c, 0x2f, 0x70, 0x62, 0xaa, 0x02,
 	0x0c, 0x47, 0x61, 0x6d, 0x65, 0x2e, 0x4e, 0x65, 0x74, 0x77, 0x6f, 0x72, 0x6b, 0x62, 0x06, 0x70,
@@ -823,38 +528,28 @@ func file_map_proto_rawDescGZIP() []byte {
 	return file_map_proto_rawDescData
 }
 
-var file_map_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_map_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_map_proto_goTypes = []any{
-	(*UpdatePositionRequest)(nil),     // 0: pb.UpdatePositionRequest
-	(*PlayerEnterResponse)(nil),       // 1: pb.PlayerEnterResponse
-	(*EntityLeaveResponse)(nil),       // 2: pb.EntityLeaveResponse
-	(*StopMoveRequest)(nil),           // 3: pb.StopMoveRequest
-	(*AddNPCResponse)(nil),            // 4: pb.AddNPCResponse
-	(*AddTransporterResponse)(nil),    // 5: pb.AddTransporterResponse
-	(*RemoveNPCResponse)(nil),         // 6: pb.RemoveNPCResponse
-	(*RemoveTransporterResponse)(nil), // 7: pb.RemoveTransporterResponse
-	(*UpdatePlayerResponse)(nil),      // 8: pb.UpdatePlayerResponse
-	(*UpdateNPCResponse)(nil),         // 9: pb.UpdateNPCResponse
-	(*UpdateTransporterResponse)(nil), // 10: pb.UpdateTransporterResponse
-	(*MapPlayerInfo)(nil),             // 11: pb.MapPlayerInfo
-	(*MapNPCInfo)(nil),                // 12: pb.MapNPCInfo
-	(*MapTransporterInfo)(nil),        // 13: pb.MapTransporterInfo
-	(*PlayerDisplayInfo)(nil),         // 14: pb.PlayerDisplayInfo
-	(*MapInfo)(nil),                   // 15: pb.MapInfo
+	(*EnterTransporterRequest)(nil), // 0: pb.EnterTransporterRequest
+	(*StopMoveRequest)(nil),         // 1: pb.StopMoveRequest
+	(*UpdatePositionRequest)(nil),   // 2: pb.UpdatePositionRequest
+	(*NpcDialogueRequest)(nil),      // 3: pb.NpcDialogueRequest
+	(*PlayerEnterResponse)(nil),     // 4: pb.PlayerEnterResponse
+	(*EntityLeaveResponse)(nil),     // 5: pb.EntityLeaveResponse
+	(*ChangeMapResponse)(nil),       // 6: pb.ChangeMapResponse
+	(*NpcDialogueResponse)(nil),     // 7: pb.NpcDialogueResponse
+	(*PlayerDisplayInfo)(nil),       // 8: pb.PlayerDisplayInfo
+	(*MapInfo)(nil),                 // 9: pb.MapInfo
 }
 var file_map_proto_depIdxs = []int32{
-	14, // 0: pb.PlayerEnterResponse.player_display_info:type_name -> pb.PlayerDisplayInfo
-	15, // 1: pb.PlayerEnterResponse.map_info:type_name -> pb.MapInfo
-	12, // 2: pb.AddNPCResponse.map_npc_info:type_name -> pb.MapNPCInfo
-	13, // 3: pb.AddTransporterResponse.map_transporter_info:type_name -> pb.MapTransporterInfo
-	11, // 4: pb.UpdatePlayerResponse.map_player_info:type_name -> pb.MapPlayerInfo
-	12, // 5: pb.UpdateNPCResponse.map_npc_info:type_name -> pb.MapNPCInfo
-	13, // 6: pb.UpdateTransporterResponse.map_transporter_info:type_name -> pb.MapTransporterInfo
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	8, // 0: pb.PlayerEnterResponse.player_display_info:type_name -> pb.PlayerDisplayInfo
+	9, // 1: pb.PlayerEnterResponse.map_info:type_name -> pb.MapInfo
+	9, // 2: pb.ChangeMapResponse.map_info:type_name -> pb.MapInfo
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_map_proto_init() }
@@ -869,7 +564,7 @@ func file_map_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_map_proto_rawDesc), len(file_map_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

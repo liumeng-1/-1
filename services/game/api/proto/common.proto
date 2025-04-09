@@ -38,12 +38,12 @@ enum MsgID {
   MSG_SelectPlayerResponse = 553;  // 选择角色响应
   //########################## 玩家 1000-2000 ##########################
   //请求
-  
   MSG_MoveRequest = 1000;  // 移动请求
   MSG_ChangeActionRequest=1001;//更换动作请求
   MSG_ChangeDirRequest=1002;//更改方向请求
 
 
+  
   MSG_UpgradeSchoolSkillRequest = 1051;  // 升级师门技能请求
   MSG_UpgradeLifeSkillRequest = 1052;  // 升级生活技能请求
   MSG_SetShortcutRequest = 1053;  // 设置技能快捷键请求
@@ -73,30 +73,33 @@ enum MsgID {
   
   //########################## 宠物 3000-4000 ##########################
   //请求
-  MSG_SetFightingPetRequest = 3001;  // 设置出战宠物请求
-  MSG_SetWatchingPetRequest = 3002;  // 设置观战宠物请求
-  MSG_TrainPetRequest = 3003;  // 训练宠物请求
-  MSG_RenamePetRequest = 3004;  // 重命名宠物请求
-  MSG_ChangeDyeRequest = 3005;  // 染色宠物请求
-  MSG_WearEquipRequest = 3006;  // 穿戴装备请求
-  MSG_RemoveEquipRequest = 3007;  // 移除装备请求
+  MSG_GetGuardianPetRequest =3000; //获取宠物请求 必须3000 
+
+  MSG_SetFightingPetRequest = 3011;  // 设置出战宠物请求
+  MSG_SetWatchingPetRequest = 3012;  // 设置观战宠物请求
+  MSG_TrainPetRequest = 3013;  // 训练宠物请求
+  MSG_RenamePetRequest = 3014;  // 重命名宠物请求
+  MSG_ChangeDyeRequest = 3015;  // 染色宠物请求
+  MSG_WearEquipRequest = 3016;  // 穿戴装备请求
+  MSG_RemoveEquipRequest = 3017;  // 移除装备请求
   //响应
-  MSG_SetFightingPetResponse = 3501;  // 设置出战宠物响应
-  MSG_SetWatchingPetResponse = 3502;  // 设置观战宠物响应
+  MSG_GuardianResponse = 3500;  // 宠物响应
+  MSG_SetFightingPetResponse = 3511;  // 设置出战宠物响应
+  MSG_SetWatchingPetResponse = 3512;  // 设置观战宠物响应
   //########################## 地图 4000-5000 ##########################
   //请求
   MSG_UpdatePositionRequest = 4000;  // 更新坐标请求
   MSG_StopMoveRequest = 4001;  // 停止移动请求
+  MSG_EnterTransporterRequest = 4002;  // 进入传送圈请求
+  MSG_NpcDialogueRequest = 4003;  // NPC对话请求
   //响应
   MSG_PlayerEnterResponse = 4501;  // 添加玩家响应
   MSG_EntityLeaveResponse = 4502;  // 移除玩家响应
+  MSG_ChangeMapResponse = 4503;  // 切换地图响应
+  MSG_NpcDialogueResponse = 4504;  // NPC对话响应
 
-  MSG_AddTransporterResponse = 4503;  // 添加传送点响应
 
-  MSG_RemoveTransporterResponse = 4506;  // 移除传送点响应
-  MSG_UpdatePlayerResponse = 4507;  // 更新玩家响应
-
-  MSG_UpdateTransporterResponse = 4509;  // 更新传送点响应
+ 
   //########################## 社交 5000-6000 ##########################
   //队伍5000-5100
   MSG_TeamOperationRequest = 5000; //队伍操作请求

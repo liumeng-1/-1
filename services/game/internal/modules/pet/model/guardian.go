@@ -1,5 +1,7 @@
 package model
 
+import "server/services/game/internal/pb"
+
 //宠物
 type Guardian struct {
 	ID              uint32 `bson:"_id"`              // 对应玩家的id
@@ -14,7 +16,18 @@ type Guardian struct {
 	Claimed         bool   `bson:"claimed"`          // 是否领取
 	StorageCapacity int32  `bson:"storage_capacity"` // 仓库容量
 }
-
+func (g Guardian) ToProto() *pb.Guardian {
+	return &pb.Guardian{
+		ModelId:      g.ModelID,
+		Name:         g.Name,
+		Level:        g.Level,
+		MaxLevel:     g.MaxLevel,
+		Endurance:    g.Endurance,
+		MaxEndurance: g.MaxEndurance,
+		Exp:          g.Exp,
+		MaxExp:       g.MaxExp,
+	}
+}
 func NewGuardian(id uint32, modelID int32, name string) *Guardian {
 	return &Guardian{
 		ID:              id,

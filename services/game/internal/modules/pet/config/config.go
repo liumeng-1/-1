@@ -21,9 +21,9 @@ type Config struct {
 }
 type GuardianCconfig struct {
 	//初始宠物模型ID
-	ModelID int32 `json:"model_id" default:"1"`
+	ModelID int32 `json:"model_id" default:"1176"`
 	//初始宠物名称
-	Name string `json:"name" default:"生肖猪"`
+	Name string `json:"name" default:"生肖狗"`
 }
 
 // calculateMaxExp 计算升级经验

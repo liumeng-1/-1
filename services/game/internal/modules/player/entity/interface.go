@@ -31,6 +31,8 @@ type Player interface {
 	module.MapModule
 	// 通知服务接口
 	module.NotifyModule
+	//称谓服务接口
+	module.TitleModule
 	// 获取连接
 	GetConn() engine.Connection
 	// 离线

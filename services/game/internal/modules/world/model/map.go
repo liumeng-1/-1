@@ -3,7 +3,7 @@ package model
 import (
 	"encoding/binary"
 	"fmt"
-	"gale/log"
+
 	"io"
 	"math/rand"
 	"os"
@@ -98,8 +98,8 @@ func NewMap(mapID int32, mapPath string) (GameMap, error) {
 		return nil, fmt.Errorf("地图ID %d 不存在", mapID)
 	}
 	if mapEntity.Width != width || mapEntity.Height != height {
-		log.Errorf("地图%d尺寸不匹配: 宽度%d %d高度%d %d", mapEntity.ID, mapEntity.Width, width, mapEntity.Height, height)
-		//return nil, fmt.Errorf("地图%d尺寸不匹配: 宽度%d %d高度%d %d", mapEntity.ID, mapEntity.Width, width, mapEntity.Height, height)
+
+		return nil, fmt.Errorf("地图%d尺寸不匹配: 宽度%d %d高度%d %d", mapEntity.ID, mapEntity.Width, width, mapEntity.Height, height)
 	}
 
 	// 计算位图数组大小 (每8个格子占用1个字节，向上取整)
@@ -129,7 +129,7 @@ func NewMap(mapID int32, mapPath string) (GameMap, error) {
 	if m.Width%BlockWidth != 0 {
 		blockCols++
 	}
-	
+
 	// 创建AOI管理器，使用并发视野通知
 	aoi, err := NewAOIManager(width, height, blockRows, blockCols, WithAsyncViewNotify(), WithViewRange(100))
 	if err != nil {
@@ -186,30 +186,17 @@ func (m *Map) GetRandomWalkablePoint() *types.Point {
 }
 
 // GetID 获取地图ID
-func (m *Map) GetID() int32 {
-	return m.ID
-}
-
+func (m *Map) GetID() int32 {return m.ID}
 // GetWidth 获取地图宽度
-func (m *Map) GetWidth() int32 {
-	return m.Width
-}
+func (m *Map) GetWidth() int32 {return m.Width}
 
 // GetHeight 获取地图高度
-func (m *Map) GetHeight() int32 {
-	return m.Height
-}
-
+func (m *Map) GetHeight() int32 {return m.Height}
 // GetName 获取地图名称
-func (m *Map) GetName() string {
-	return m.Name
-}
+func (m *Map) GetName() string {return m.Name}
 
 // AddEntity 添加实体到地图
 func (m *Map) AddEntity(entity Entity) error {
-	if entity == nil {
-		return fmt.Errorf("实体不能为空")
-	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -308,6 +295,4 @@ func (m *Map) NotifyArea(entity Entity, handler NotifyHandler) error {
 }
 
 // CheckTeam 检查当前地图能否组队
-func (m *Map) CheckTeam() bool {
-	return m.IsTeam
-}
+func (m *Map) CheckTeam() bool {return m.IsTeam}

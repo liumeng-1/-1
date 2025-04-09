@@ -12,6 +12,10 @@ option go_package = "server/services/game/internal/pb";
 option csharp_namespace = "Game.Network";
 
 //########################## 请求消息 ##########################
+message GetGuardianPetRequest{}
+
+
+
 // 基础请求（可选，用于类型约束）
 message BasePetRequest {
   uint32 pet_id = 1;
@@ -55,6 +59,12 @@ message RemoveEquipRequest {
 }
 
 //########################## 返回消息 ##########################
+message GuardianResponse{
+  Guardian guardian = 1;
+}
+
+
+
 //返回出战召唤兽id
 message SetFightingPetResponse {
   uint32 pet_id = 1;
@@ -66,6 +76,16 @@ message SetWatchingPetResponse {
 
 
 //########################## 消息定义 ##########################
+message Guardian{
+  int32 model_id = 1;//模型id
+  string name = 2; //名称
+  int32 level = 3;//等级
+  int32 max_level = 4;//最大等级
+  int32 endurance = 5;//耐力
+  int32 max_endurance = 6; //最大耐力
+  int32 exp = 7;//经验
+  int32 max_exp = 8;//最大经验
+}
 // 宠物信息
 message PetInfo {
   uint32 id = 1;                    // 宠物ID

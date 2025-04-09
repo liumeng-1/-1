@@ -45,6 +45,7 @@ func LoadTables(path string) error {
 		{"SkillPet", table.SkillPet},
 		{"Dans", table.Dans},
 		{"Pet", table.Pet},
+		{"Dialogue", table.Dialogue},
 	}
 
 	// 加载所有表

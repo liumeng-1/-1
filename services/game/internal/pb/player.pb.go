@@ -77,7 +77,6 @@ func (TitleOperationType) EnumDescriptor() ([]byte, []int) {
 	return file_player_proto_rawDescGZIP(), []int{0}
 }
 
-// ######################################请求消息######################################
 // 移动请求
 type MoveRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`

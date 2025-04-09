@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sync"
 
+	"server/services/game/internal/common/datatable/entity"
 	"server/services/game/internal/common/datatable/table"
 	"server/services/game/internal/common/types"
 	"server/services/game/internal/modules/world/config"
@@ -44,15 +45,6 @@ func NewWorldService(eventbus eventbus.Bus) Service {
 		panic(err)
 	}
 
-	// 加载所有NPC
-	if err := worldService.loadAllNPCs(); err != nil {
-		panic(err)
-	}
-
-	// 加载所有传送点
-	if err := worldService.loadAllTransporters(); err != nil {
-		panic(err)
-	}
 	//eventbus 监听事件
 	worldService.registerEventbus()
 
@@ -114,57 +106,16 @@ func (w *WorldService) loadAllMaps() error {
 	return nil
 }
 
-// loadAllNPCs 加载所有NPC
-func (w *WorldService) loadAllNPCs() error {
-	// 从表格获取所有NPC
-	npcs := table.Npc.GetList()
-	loadNPCCount := 0
-	for _, npcData := range npcs {
-		// 为每个NPC创建实体
-		npc := model.NewNPCEntity(npcData)
-
-		// 添加到对应地图
-		err := w.AddEntity(npcData.Map, npc)
-		if err != nil {
-			log.Errorf("添加NPC %d 到地图 %d 失败: %v", npcData.ID, npcData.Map, err)
-			continue
-		}
-		loadNPCCount++
-	}
-	log.Infof("已加载 %d 个NPC", loadNPCCount)
-
-	return nil
-}
-
-// loadAllTransporters 加载所有传送点
-func (w *WorldService) loadAllTransporters() error {
-	loadTransporterCount := 0
-	// 从表格获取所有传送点
-	transporters := table.Transporter.GetList()
-	for _, transporterData := range transporters {
-		// 为每个传送点创建实体
-		transporter := model.NewTransporterEntity(transporterData)
-
-		// 添加到对应地图
-		err := w.AddEntity(transporterData.MapID, transporter)
-		if err != nil {
-			log.Errorf("添加传送点 %d 到地图 %d 失败: %v",
-				transporterData.ID, transporterData.MapID, err)
-			continue
-		}
-		loadTransporterCount++
-	}
-	log.Infof("已加载 %d 个传送点", loadTransporterCount)
-
-	return nil
-}
-
 // GetTransporterByID 获取指定传送点
-func (w *WorldService) GetTransporterByID(mapID int32, transporterID uint32) (*model.TransporterEntity, bool) {
+func (w *WorldService) getTransporterByID(mapID int32, transporterID uint32) (*entity.TransporterEntity, bool) {
 	// 获取地图
 	gameMap, ok := w.GetMap(mapID)
 	if !ok {
 		return nil, false
+	}
+	//从表格中获取传送点信息
+	if transporterEntity := table.Transporter.GetByID(int32(transporterID)); transporterEntity != nil {
+		return transporterEntity, true
 	}
 
 	// 获取实体
@@ -179,13 +130,14 @@ func (w *WorldService) GetTransporterByID(mapID int32, transporterID uint32) (*m
 		return nil, false
 	}
 
-	return transporter, true
+	return transporter.TransporterEntity, true
 }
+
 
 // Transport 传送玩家
 func (w *WorldService) Transport(playerID uint32, mapID int32, transporterID uint32) error {
 	// 获取传送点
-	transporter, ok := w.GetTransporterByID(mapID, transporterID)
+	transporter, ok := w.getTransporterByID(mapID, transporterID)
 	if !ok {
 		return fmt.Errorf("传送点 %d 不存在", transporterID)
 	}
@@ -203,8 +155,12 @@ func (w *WorldService) Transport(playerID uint32, mapID int32, transporterID uin
 	}
 
 	// 获取目标地图
-	targetMapId, targetPoint := transporter.GetTargetInfo()
-	targetMap, ok := w.GetMap(targetMapId)
+	targetMapId, targetPoint := transporter.TargetMapID, types.Point{X: transporter.TargetX, Y: transporter.TargetY}
+	//判断距离是否太远
+	if playerEntity.GetPosition().Distance(types.Point{X: transporter.PosX, Y: transporter.PosY}) > 50 {
+		return fmt.Errorf("距离传送点太远%v", playerEntity.GetPosition().Distance(types.Point{X: transporter.PosX, Y: transporter.PosY}))
+	}
+	targetMap, ok := w.GetMap(transporter.TargetMapID)
 	if !ok {
 		return fmt.Errorf("目标地图 %d 不存在", targetMapId)
 	}

@@ -14,6 +14,8 @@ type Service interface {
 	PetEquipService
 	PetGuardianService
 	PetStorageService
+	//获取守护兽
+	GetGuardian(ctx context.Context, ownerID uint32) (*model.Guardian, error)
 	//创建宠物数据
 	CreatePet(ctx context.Context, ownerID uint32) error
 	//删除宠物数据

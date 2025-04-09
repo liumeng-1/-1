@@ -78,6 +78,21 @@ func (h *PetHandler) ValidatePetID(request engine.Request) {
 	request.RouterSlicesNext()
 }
 
+// 获取守护兽
+func (h *PetHandler) GetGuardianPet(request engine.Request) {
+
+	// 获取玩家ID
+	playerID, ok := request.GetConnection().GetPlayerID()
+	if !ok {
+		utils.SendError(request.GetConnection(), fmt.Errorf("玩家不存在"))
+		return
+	}
+	if guardian, err := h.petService.GetGuardian(h.ctx, playerID); err == nil {
+		utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_GuardianResponse),
+			&pb.GuardianResponse{Guardian: guardian.ToProto()})
+	}
+}
+
 // 重命名
 func (h *PetHandler) Rename(request engine.Request) {
 	petData, exists := request.Get("pet_data")
@@ -227,7 +242,9 @@ func (h *PetHandler) SetWatchingPet(request engine.Request) {
 
 // RegisterRouter 注册路由
 func (h *PetHandler) RegisterRouter(engine *engine.GaleEngine) {
-	petsGroup := engine.Group(3000, 4000, h.ValidatePetID)
+
+	engine.AddRouterSlices(uint32(pb.MsgID_MSG_GetGuardianPetRequest), h.GetGuardianPet)
+	petsGroup := engine.Group(3001, 4000, h.ValidatePetID)
 	{
 		//设置出战
 		petsGroup.AddHandler(uint32(pb.MsgID_MSG_SetFightingPetRequest), h.SetFightingPet)
