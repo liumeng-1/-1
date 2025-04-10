@@ -5,12 +5,11 @@ type Config struct {
 	//初始银子
 	Silver uint64 `json:"silver" default:"100000"`
 	//初始地图
-	Map int32 `json:"map" default:"1003"`
+	MapID int32 `json:"mapId" default:"1003"`
 	//初始坐标
-	PosX int32 `json:"posX" default:"19"`
-	PosY int32 `json:"posY" default:"24"`
-	//初始等级
-	Level uint32 `json:"level" default:"1"`
+	X int32 `json:"x" default:"19"`
+	Y int32 `json:"y" default:"24"`
+
 	//初始称谓
 	Title int32 `json:"title" default:"1"`
 	//初始储备

@@ -77,15 +77,17 @@ func NewPlayerEntity(player *model.Player, conn engine.Connection, config *confi
 // 登录游戏
 func (p *PlayerEntity) LoginGame() error {
 	p.LoginAt = time.Now()
+	p.Calculate()
 	p.SendMsg(uint32(pb.MsgID_MSG_EnterGameResponse), &pb.EnterGameResponse{
-		PlayerDisplayInfo: p.Player.ToPlayerDisplayInfo(),
-		MapInfo: &pb.MapInfo{
-			MapId:     p.Map.MapID,
-			Direction: p.Map.Direction,
-			X:         p.Map.PosX,
-			Y:         p.Map.PosY,
-		},
+		PlayerDisplayInfo: p.Player.ToDisplayProto(),
+		MapInfo:           p.Player.Map.ToProto(),
+		BaseInfo:          p.Player.BaseInfo.ToProto(),
+		BattleAttr:        p.Player.ToAttrProto(),
 	})
+	//发送道具信息
+	p.eventbus.Publish("pet.send", p.ID)
+	//发送宠物信息
+	//发送任务信息
 	return p.MapModule.EnterMap()
 
 }

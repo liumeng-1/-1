@@ -37,10 +37,9 @@ type MapModule interface {
 // mapModule 玩家地图服务实现
 type mapModule struct {
 	*model.Player
-	sendMsg     SendMsgFunc  // 发送消息
-	eventbus    eventbus.Bus // 事件总线
-	update      UpdeteFunc
-	ActionState int32 //动作ID
+	sendMsg  SendMsgFunc  // 发送消息
+	eventbus eventbus.Bus // 事件总线
+	update   UpdeteFunc
 }
 
 // SendMsg implements MapModule.
@@ -87,25 +86,25 @@ func (m *mapModule) GetType() worldModel.EntityType {
 func (m *mapModule) GetPosition() types.Point {
 	m.RLock()
 	defer m.RUnlock()
-	return types.Point{X: m.Map.PosX, Y: m.Map.PosY}
+	return types.Point{X: m.Map.X, Y: m.Map.Y}
 }
 
 // SetPosition 设置实体位置
 func (m *mapModule) SetPosition(point types.Point) {
 	m.Lock()
 	defer m.Unlock()
-	m.Map.PosX = point.X
-	m.Map.PosY = point.Y
+	m.Map.X = point.X
+	m.Map.Y = point.Y
 
 }
 
 // 设置动作
 func (m *mapModule) SetActionState(action int32) {
-	m.ActionState = action
+	m.Map.ActionState = action
 	m.eventbus.Publish("world.NotifyArea", m.Map.MapID, m, func(viewer worldModel.ViewerEntity) {
 		viewer.SendMsg(uint32(pb.MsgID_MSG_ChangeActionResponse), &pb.ChangeActionResponse{
 			Id:       m.ID,
-			ActionId: m.ActionState,
+			ActionId: m.Map.ActionState,
 		})
 
 	})
@@ -113,7 +112,7 @@ func (m *mapModule) SetActionState(action int32) {
 
 // 获取动作
 func (m *mapModule) GetActionState() int32 {
-	return m.ActionState
+	return m.Map.ActionState
 }
 
 // 改变方向
@@ -147,20 +146,13 @@ func (m *mapModule) SetMapID(mapID int32) {
 // OnEnterView 当实体进入视野时被调用
 func (m *mapModule) OnEnterView(entity worldModel.Entity) {
 	if entity.GetType() == worldModel.EntityTypePlayer {
-
 		player := entity.(*mapModule)
 		msg := &pb.PlayerEnterResponse{
-			PlayerDisplayInfo: player.ToPlayerDisplayInfo(),
-			MapInfo: &pb.MapInfo{
-				MapId:     player.Map.MapID,
-				Direction: player.Map.Direction,
-				X:         player.Map.PosX,
-				Y:         player.Map.PosY,
-			}}
-		msg.PlayerDisplayInfo.ActionId = player.GetActionState()
+			PlayerDisplayInfo: player.ToDisplayProto(),
+			MapInfo:           player.Map.ToProto(),
+		}
 		m.SendMsg(uint32(pb.MsgID_MSG_PlayerEnterResponse), msg)
 	}
-
 }
 
 // OnLeaveView 当实体离开视野时被调用

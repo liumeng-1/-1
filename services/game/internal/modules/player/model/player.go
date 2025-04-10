@@ -106,18 +106,6 @@ func GetModelInfo(modelID int32) *ModelInfo {
 	return modelInfos[modelID]
 }
 
-// 初始属性(体质,魔力,力量,耐力,敏捷)
-var (
-	InitialStats = map[RaceType][5]uint32{
-		// 人族
-		RaceHuman: {10, 10, 10, 10, 10},
-		// 魔族
-		RaceDemon: {11, 8, 12, 8, 11},
-		// 仙族
-		RaceGod: {11, 12, 12, 10, 5},
-	}
-)
-
 // TitleInfo 称谓信息
 type TitleInfo struct {
 	ID         int32     `bson:"id"`          // 称谓ID
@@ -152,84 +140,41 @@ const (
 	EffectTypeAddMp
 )
 
-// Map 地图数据
-type Map struct {
-	MapID     int32 `bson:"map_id"`    // 当前地图ID
-	PosX      int32 `bson:"pos_x"`     // X坐标
-	PosY      int32 `bson:"pos_y"`     // Y坐标
-	Direction int32 `bson:"direction"` // 方向
-}
-
 // Player 玩家基础信息
 type Player struct {
 	sync.RWMutex `bson:"-"` // 添加忽略标签
-	ID           uint32     `bson:"_id"`          // 玩家ID
-	AccountID    uint32     `bson:"account_id"`   // 账号ID
-	Level        uint32     `bson:"level"`        // 等级
-	School       SchoolType `bson:"school"`       // 0表示无门派
-	Sex          SexType    `bson:"sex"`          // 性别
-	Popularity   uint32     `bson:"popularity"`   // 人气
-	Race         RaceType   `bson:"race"`         // 种族
-	Contribution uint32     `bson:"contribution"` // 门派贡献
-	GuildID      uint32     `bson:"guild_id"`     // 帮派ID
-
-	// 经验相关
-	Current uint64 `bson:"current"` // 当前经验
-	Next    uint64 `bson:"next"`    // 升级经验
-	GainExp uint64 `bson:"total"`   // 获得经验
-
-	Strength     uint32 `bson:"strength"`     // 力量
-	Agility      uint32 `bson:"agility"`      // 敏捷
-	Constitution uint32 `bson:"constitution"` // 体质
-	MagicPower   uint32 `bson:"magic_power"`  // 魔力
-	Endurance    uint32 `bson:"endurance"`    // 耐力
-	Potential    uint32 `bson:"potential"`    // 潜能
-
-	// 潜能相关道具
-	PotentialFruit uint32 `bson:"potential_fruit"` // 潜能果数量
-	MoonCake       uint32 `bson:"moon_cake"`       // 月饼数量
-
-	MaxHP uint32 `bson:"max_hp"` // 最大气血
-	HPCap uint32 `bson:"hp_cap"` // 气血上限
-	HP    uint32 `bson:"hp"`     // 当前气血
-	MaxMP uint32 `bson:"max_mp"` // 最大魔法
-	MP    uint32 `bson:"mp"`     // 当前魔法
-
-	// 愤怒相关
-	Rage    uint32 `bson:"rage"`     // 当前愤怒
-	MaxRage uint32 `bson:"max_rage"` // 愤怒上限
-
-	// 活力相关
-	Stamina    uint32 `bson:"stamina"`     // 当前活力
-	MaxStamina uint32 `bson:"max_stamina"` // 活力上限
-
-	// 体力相关
-	Energy    uint32 `bson:"energy"`     // 当前体力
-	MaxEnergy uint32 `bson:"max_energy"` // 体力上限
-
-	// 货币系统
-	Silver     uint64 `bson:"silver"`      // 银子(日常任务获得)
-	SaveSilver uint64 `bson:"save_silver"` // 存银(银子存储)
-	Reserve    uint64 `bson:"reserve"`     // 储备金(帮派/家族储备)
-
-	// 境界状态
-	Boundary BoundaryType `bson:"boundary"` // 境界状态
-	// 子系统
-	Map         Map                `bson:"map"`          // 地图数据
-	Skill       *PlayerSkills      `bson:"skill"`        // 技能系统
-	Cultivation *PlayerCultivation `bson:"cultivation"`  // 修炼系统
-	Display     *Display           `bson:"display"`      // 当前显示
-	Meridian    *Meridian          `bson:"meridian"`     // 奇经八脉
-	Formations  [11]bool           `bson:"formations"`   // 阵法系统
-	TeamLogoID  map[int32]bool     `bson:"team_logo_id"` // 队伍队标
-	Titles      []TitleInfo        `bson:"titles"`       // 拥有的称谓列表
-	TitleEffects []TitleEffect      `bson:"title_effects"` // 特效列表
+	ID           uint32     `bson:"_id"`        // 玩家ID
+	AccountID    uint32     `bson:"account_id"` // 账号ID
 	// 时间相关
 	CreateAt   time.Time `bson:"create_at"`   // 创建时间
 	LoginAt    time.Time `bson:"login_at"`    // 登录时间
 	LogoutAt   time.Time `bson:"logout_at"`   // 登出时间
 	OnlineTime int64     `bson:"online_time"` // 在线时长(秒)
 	IsMuted    bool      `bson:"is_muted"`    // 是否禁言
+	// 子系统
+	Map          *MapInfo           `bson:"map_info"`      // 地图数据
+	Display      *Display           `bson:"display"`       // 当前显示
+	BaseInfo     *BaseInfo          `bson:"base_info"`     // 基础信息
+	Cultivation  *PlayerCultivation `bson:"cultivation"`   // 修炼系统
+	Skill        *PlayerSkills      `bson:"skill"`         // 技能系统
+	Titles       []TitleInfo        `bson:"titles"`        // 拥有的称谓列表
+	TitleEffects []TitleEffect      `bson:"title_effects"` // 特效列表
+	Formations   [11]bool           `bson:"formations"`    // 阵法系统
+
+	// 货币系统
+	Silver     uint64 `bson:"silver"`      // 银子(日常任务获得)
+	SaveSilver uint64 `bson:"save_silver"` // 存银(银子存储)
+	Reserve    uint64 `bson:"reserve"`     // 储备金(帮派/家族储备)
+	// 潜能相关道具
+	PotentialFruit uint32 `bson:"potential_fruit"` // 潜能果数量
+	MoonCake       uint32 `bson:"moon_cake"`       // 月饼数量
+	// 境界状态
+	Boundary BoundaryType `bson:"boundary"` // 境界状态
+
+	Meridian *Meridian `bson:"meridian"` // 奇经八脉
+
+	TeamLogoID map[int32]bool `bson:"team_logo_id"` // 队伍队标
+
 	// 动态计算字段
 	Attr *Attr `bson:"-"` // 动态计算字段不需要持久化
 }
@@ -240,71 +185,31 @@ func NewPlayer(id uint32, accountID uint32, name string, modelInfo *ModelInfo, c
 	return &Player{
 		ID:        id,
 		AccountID: accountID,
-		Level:     cfg.Level,
-		School:    SchoolNone, // 初始无门派
-		Sex:       modelInfo.Sex,
-		Race:      modelInfo.Race,
-		CreateAt:  now,
-		LoginAt:   now,
-
-		// 基础属性根据种族初始化
-		Strength:     InitialStats[modelInfo.Race][0],
-		Agility:      InitialStats[modelInfo.Race][1],
-		Constitution: InitialStats[modelInfo.Race][2],
-		MagicPower:   InitialStats[modelInfo.Race][3],
-		Endurance:    InitialStats[modelInfo.Race][4],
-		Potential:    cfg.Level * 5,
-
-		// 战斗资源
-		HP:    100,
-		HPCap: 100,
-		MaxHP: 100,
-		MP:    80,
-		MaxMP: 80,
-
-		// 愤怒相关
-		Rage:    0,
-		MaxRage: 150,
-
-		// 活力相关
-		Stamina:    10,
-		MaxStamina: 10,
-
-		// 体力相关
-		Energy:    10,
-		MaxEnergy: 10,
-
-		// 经验相关
-		Current: cfg.Exp,
-		Next:    cfg.LevelExpTable[cfg.Level-1],
-		GainExp: 0,
+		// 时间相关
+		CreateAt:     now,
+		LogoutAt:     now,
+		OnlineTime:   0,
+		Map:          NewMapInfo(cfg.MapID, cfg.X, cfg.Y, 4),
+		Display:      NewDisplay(name, cfg.Title, modelInfo.ID),
+		BaseInfo:     NewBaseInfo(modelInfo, cfg),
+		Titles:       []TitleInfo{{ID: cfg.Title, CreateTime: time.Now()}},
+		TitleEffects: []TitleEffect{},
+		// 修炼系统
+		Cultivation: NewCultivation(),
+		Skill:       NewPlayerSkills(),
+		// 阵法系统
+		Formations: [11]bool{true, false, false, false, false, false, false, false, false, false, false},
 
 		// 货币系统
 		Silver:     cfg.Silver,
 		SaveSilver: 0,
 		Reserve:    cfg.Reserve,
 
-		// 地图数据
-		Map: Map{
-			MapID:     cfg.Map, // 新手村
-			PosX:      cfg.PosX,
-			PosY:      cfg.PosY,
-			Direction: 0,
-		},
-		Skill:       NewPlayerSkills(),
-		Display:     NewDisplay(name, cfg.Title, modelInfo.ID),
-		Titles:      []TitleInfo{{ID: cfg.Title, CreateTime: time.Now()}},
-		TitleEffects: []TitleEffect{},
-		Meridian:    NewMeridian(),
-		// 阵法系统
-		Formations: [11]bool{true, false, false, false, false, false, false, false, false, false, false},
+		Meridian: NewMeridian(),
+
 		// 境界状态
 		Boundary: BoundaryNone,
-		// 修炼系统
-		Cultivation: NewPlayerCultivation(),
-		// 时间相关
-		LogoutAt:   now,
-		OnlineTime: 0,
+
 		Attr:       NewAttr(),
 		TeamLogoID: map[int32]bool{},
 	}
@@ -316,33 +221,60 @@ type PlayerModel interface {
 	GetName() string
 	GetSchoolID() SchoolType
 	GetGuildID() uint32
-	ToPlayerDisplayInfo() *pb.PlayerDisplayInfo
+	ToDisplayProto() *pb.Display
+}
+
+func (p *Player) ToDisplayProto() *pb.Display {
+	p.RLock()
+	defer p.RUnlock()
+	msg := p.Display.toProto()
+	msg.Id = p.ID
+	msg.School = int32(p.BaseInfo.School)
+	msg.Level = p.BaseInfo.Level
+	return msg
+}
+func (p *Player) ToAttrProto() *pb.BattleAttr {
+
+	return &pb.BattleAttr{
+		Constitution:      p.Attr.BaseAttrs[AttrConstitution],
+		MagicPower:        p.Attr.BaseAttrs[AttrMagicPower],
+		Strength:          p.Attr.BaseAttrs[AttrStrength],
+		Endurance:         p.Attr.BaseAttrs[AttrEndurance],
+		Agility:           p.Attr.BaseAttrs[AttrAgility],
+		Damage:            p.Attr.BattleAttrs[AttrDamage],
+		Accuracy:          p.Attr.BattleAttrs[AttrAccuracy],
+		Speed:             p.Attr.BattleAttrs[AttrSpeed],
+		Dodge:             p.Attr.BattleAttrs[AttrDodge],
+		Defense:           p.Attr.BattleAttrs[AttrDefense],
+		MaxMp:             p.BaseInfo.MaxMP,
+		Mp:                p.BaseInfo.MP,
+		MaxHp:             p.BaseInfo.MaxHP,
+		HpCap:             p.BaseInfo.HPCap,
+		Hp:                p.BaseInfo.HP,
+		MaxSp:             p.BaseInfo.MaxSP,
+		Sp:                p.BaseInfo.SP,
+		MagicDamage:       p.Attr.BattleAttrs[AttrMagicDamage],
+		MagicDefense:      p.Attr.BattleAttrs[AttrMagicDefense],
+		HealingPower:      p.Attr.BattleAttrs[SpecialAttrHeal],
+		HpRecover:         p.Attr.BattleAttrs[SpecialAttrHPRecover],
+		FixedDamage:       p.Attr.BattleAttrs[SpecialAttrFixedDamage],
+		MagicDamageResult: p.Attr.BattleAttrs[SpecialAttrMagicDamageResult],
+		Block:             p.Attr.BattleAttrs[SpecialAttrBlock],
+		Critical:          p.Attr.BattleAttrs[SpecialAttrCritical],
+		Penetrate:         p.Attr.BattleAttrs[SpecialAttrPenetrate],
+		AntiPhyCritical:   p.Attr.BattleAttrs[SpecialAttrAntiPhyCritical],
+		MagicCritical:     p.Attr.BattleAttrs[SpecialAttrMagicCritical],
+		SealHit:           p.Attr.BattleAttrs[SpecialAttrSealHit],
+		PhyCritical:       p.Attr.BattleAttrs[SpecialAttrPhyCritical],
+		AntiMagCritical:   p.Attr.BattleAttrs[SpecialAttrAntiMagCritical],
+		AntiSeal:          p.Attr.BattleAttrs[SpecialAttrAntiSeal],
+	}
 }
 
 // CalculateNextLevelExp 计算下一级所需经验
 func CalculateNextLevelExp(level int32) int32 {
 	// 使用数学公式直接计算，避免循环
 	return 110 + level*20 + 20*level*(level+1)/2
-}
-
-// ToPlayerDisplayInfo 转换为玩家显示信息
-func (p *Player) ToPlayerDisplayInfo() *pb.PlayerDisplayInfo {
-	return &pb.PlayerDisplayInfo{
-		Id:             p.ID,
-		Name:           p.Display.Name,
-		NameColor:      p.Display.NameColor,
-		Level:          p.Level,
-		School:         int32(p.School),
-		RoleModel:      p.Display.RoleModel,
-		WeaponModel:    p.Display.WeaponModel,
-		FashionModel:   p.Display.FashionModel,
-		AuraModel:      p.Display.AuraModel,
-		FootprintModel: p.Display.FootprintModel,
-		TitleId:        p.Display.Title,
-		TitleEffectId:  p.Display.TitleEffect,
-		MountModel:     p.Display.MountModel,
-		ColorScheme:    p.Display.ColorScheme[:],
-	}
 }
 
 // 是否禁言
@@ -354,7 +286,7 @@ func (p *Player) GetIsMuted() bool {
 func (p *Player) GetLevel() uint32 {
 	p.RLock()
 	defer p.RUnlock()
-	return p.Level
+	return p.BaseInfo.Level
 }
 func (p *Player) GetName() string {
 	p.RLock()
@@ -364,10 +296,10 @@ func (p *Player) GetName() string {
 func (p *Player) GetSchoolID() SchoolType {
 	p.RLock()
 	defer p.RUnlock()
-	return p.School
+	return p.BaseInfo.School
 }
 func (p *Player) GetGuildID() uint32 {
 	p.RLock()
 	defer p.RUnlock()
-	return p.GuildID
+	return p.BaseInfo.GuildID
 }

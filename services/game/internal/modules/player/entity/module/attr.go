@@ -20,8 +20,8 @@ type AttrModule interface {
 	ReduceMP(value uint32) error // 减少魔法
 
 	// 愤怒相关
-	AddRage(value uint32) error    // 增加愤怒
-	ReduceRage(value uint32) error // 减少愤怒
+	AddSP(value uint32) error    // 增加愤怒
+	ReduceSP(value uint32) error // 减少愤怒
 
 	// 体力相关
 	AddEnergy(value uint32) error    // 增加体力
@@ -63,20 +63,20 @@ func (m *attrModule) modifyResourceValue(resourceType string, value uint32, isAd
 	// 确定资源类型对应的字段
 	switch resourceType {
 	case "hp":
-		current = &m.HP
-		max = &m.HPCap
+		current = &m.BaseInfo.HP
+		max = &m.BaseInfo.HPCap
 	case "mp":
-		current = &m.MP
-		max = &m.MaxMP
-	case "rage":
-		current = &m.Rage
-		max = &m.MaxRage
+		current = &m.BaseInfo.MP
+		max = &m.BaseInfo.MaxMP
+	case "sp":
+		current = &m.BaseInfo.SP
+		max = &m.BaseInfo.MaxSP
 	case "energy":
-		current = &m.Energy
-		max = &m.MaxEnergy
+		current = &m.BaseInfo.Energy
+		max = &m.BaseInfo.MaxEnergy
 	case "stamina":
-		current = &m.Stamina
-		max = &m.MaxStamina
+		current = &m.BaseInfo.Stamina
+		max = &m.BaseInfo.MaxStamina
 	default:
 		return fmt.Errorf("未知的资源类型: %s", resourceType)
 	}
@@ -146,14 +146,14 @@ func (m *attrModule) ReduceMP(value uint32) error {
 	return m.modifyResourceValue("mp", value, false)
 }
 
-// AddRage 增加愤怒
-func (m *attrModule) AddRage(value uint32) error {
-	return m.modifyResourceValue("rage", value, true)
+// AddSP 增加愤怒
+func (m *attrModule) AddSP(value uint32) error {
+	return m.modifyResourceValue("sp", value, true)
 }
 
-// ReduceRage 减少愤怒
-func (m *attrModule) ReduceRage(value uint32) error {
-	return m.modifyResourceValue("rage", value, false)
+// ReduceSP 减少愤怒
+func (m *attrModule) ReduceSP(value uint32) error {
+	return m.modifyResourceValue("sp", value, false)
 }
 
 // AddEnergy 增加体力
@@ -182,28 +182,28 @@ func (m *attrModule) ResetAttributes() error {
 	m.Lock()
 	defer m.Unlock()
 	// 1. 重置基础属性为默认值 (10 + 玩家等级)
-	baseValue := 10 + m.Level
-	m.Strength = baseValue
-	m.Agility = baseValue
-	m.Constitution = baseValue
-	m.MagicPower = baseValue
-	m.Endurance = baseValue
+	baseValue := 10 + m.BaseInfo.Level
+	m.BaseInfo.Strength = baseValue
+	m.BaseInfo.Agility = baseValue
+	m.BaseInfo.Constitution = baseValue
+	m.BaseInfo.MagicPower = baseValue
+	m.BaseInfo.Endurance = baseValue
 
 	// 2. 计算潜能 = 等级*5 + 潜能果 + 月饼*2 + 5
-	m.Potential = m.Level*5 + m.PotentialFruit + m.MoonCake*2 + 5
+	m.BaseInfo.Potential = m.BaseInfo.Level*5 + m.PotentialFruit + m.MoonCake*2 + 5
 	m.update(bson.M{
-		"strength":     m.Strength,
-		"agility":      m.Agility,
-		"constitution": m.Constitution,
-		"magic_power":  m.MagicPower,
-		"endurance":    m.Endurance,
-		"potential":    m.Potential,
+		"strength":     m.BaseInfo.Strength,
+		"agility":      m.BaseInfo.Agility,
+		"constitution": m.BaseInfo.Constitution,
+		"magic_power":  m.BaseInfo.MagicPower,
+		"endurance":    m.BaseInfo.Endurance,
+		"potential":    m.BaseInfo.Potential,
 	})
 	m.Calculate()
 	// 5. 重新计算战斗属性
 
 	// 6. 通知客户端属性变化
 	m.notify.NotifyAttrChange()
-	m.notify.Tip(fmt.Sprintf("属性点已重置，返还潜能点：%d", m.Potential))
+	m.notify.Tip(fmt.Sprintf("属性点已重置，返还潜能点：%d", m.BaseInfo.Potential))
 	return nil
 }

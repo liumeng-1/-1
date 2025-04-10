@@ -15,7 +15,9 @@ type Guardian struct {
 	MaxExp          int32  `bson:"max_exp"`          // 最大经验
 	Claimed         bool   `bson:"claimed"`          // 是否领取
 	StorageCapacity int32  `bson:"storage_capacity"` // 仓库容量
+	IsWatching      bool   `bson:"is_watching"`      //是否观看
 }
+
 func (g Guardian) ToProto() *pb.Guardian {
 	return &pb.Guardian{
 		ModelId:      g.ModelID,

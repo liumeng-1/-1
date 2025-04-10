@@ -1,6 +1,6 @@
 syntax = "proto3";
 package pb;
-import "common.proto";
+import "player.proto";
 // Go 包路径
 option go_package = "server/services/game/internal/pb";
 // C# 命名空间
@@ -87,8 +87,8 @@ message TeamInfoResponse {
     uint32 min_level = 6;//最小等级
     uint32 max_level = 7;//最大等级
     bool auto_agree = 8;//是否自动同意
-    repeated PlayerDisplayInfo members = 9;//队员信息
-    repeated PlayerDisplayInfo apply_list = 10;     //申请列表
+    repeated Display members = 9;//队员信息
+    repeated Display apply_list = 10;     //申请列表
 }
 
 //########################## 消息定义 ##########################

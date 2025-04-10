@@ -44,12 +44,12 @@ func (s *schoolModule) JoinSchool(schoolID model.SchoolType) error {
 	s.Lock()
 	defer s.Unlock()
 	// 检查是否已经加入门派
-	if s.School != 0 {
+	if s.BaseInfo.School != 0 {
 		return fmt.Errorf("您已经加入过门派了，无法再加入另一个门派")
 	}
 
 	// 检查等级要求
-	if s.Level < s.config.JoinLevelReq {
+	if s.BaseInfo.Level < s.config.JoinLevelReq {
 		return fmt.Errorf("等级达到%d级后才可进入门派", s.config.JoinLevelReq)
 	}
 	var newSkills []model.MainSkill
@@ -115,11 +115,11 @@ func (s *schoolModule) ExitSchool() error {
 	s.Lock()
 	defer s.Unlock()
 	// 检查是否已经加入门派
-	if s.School == 0 {
+	if s.BaseInfo.School == 0 {
 		return fmt.Errorf("您还没有加入门派，无法退出")
 	}
 	// 保存门派信息 由清空师门技能保存
-	s.School = 0
+	s.BaseInfo.School = 0
 	// 清空师门技能
 	s.Skill.SchoolSkills = make([]model.MainSkill, 0)
 	s.update(bson.M{

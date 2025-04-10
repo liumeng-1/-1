@@ -54,6 +54,9 @@ enum MsgID {
   MSG_MoveResponse = 1501;  // 移动响应
   MSG_ChangeActionResponse=1502;//更换动作请求
   MSG_ChangeDirResponse=1503;//更改方向请求
+  MSG_AttrChangeResponse = 1504;  // 属性响应
+  MSG_BaseInfoChangeResponse = 1505;  // 基础信息变更响应
+
 
 
   MSG_SchoolSkillResponse = 1522;  // 师门技能响应
@@ -63,9 +66,6 @@ enum MsgID {
   MSG_ShortcutResponse = 1526;  // 快捷技能响应
   MSG_TitleResponse = 1527;  // 称谓响应
   MSG_TitleEffectResponse = 1528;  // 称谓特效响应
-  MSG_AttrResponse = 1529;  // 属性响应
-  MSG_BaseInfoChangeResponse = 1530;  // 基础信息变更响应
-
   //########################## 道具 2000-3000 ##########################
   //请求
 
@@ -74,16 +74,20 @@ enum MsgID {
   //########################## 宠物 3000-4000 ##########################
   //请求
   MSG_GetGuardianPetRequest =3000; //获取宠物请求 必须3000 
-
-  MSG_SetFightingPetRequest = 3011;  // 设置出战宠物请求
-  MSG_SetWatchingPetRequest = 3012;  // 设置观战宠物请求
-  MSG_TrainPetRequest = 3013;  // 训练宠物请求
-  MSG_RenamePetRequest = 3014;  // 重命名宠物请求
-  MSG_ChangeDyeRequest = 3015;  // 染色宠物请求
-  MSG_WearEquipRequest = 3016;  // 穿戴装备请求
-  MSG_RemoveEquipRequest = 3017;  // 移除装备请求
+  MSG_ChangeGuardianNameRequest = 3001;  // 重命名宠物请求
+  MSG_SetGuardianWatchRequest = 3002;  // 设置观看宠物请求
+  //3100之后 是召唤兽
+  MSG_SetFightingPetRequest = 3111;  // 设置出战宠物请求
+  MSG_SetWatchingPetRequest = 3112;  // 设置观战宠物请求
+  MSG_TrainPetRequest = 3113;  // 训练宠物请求
+  MSG_RenamePetRequest = 3114;  // 重命名宠物请求
+  MSG_ChangeDyeRequest = 3115;  // 染色宠物请求
+  MSG_WearEquipRequest = 3116;  // 穿戴装备请求
+  MSG_RemoveEquipRequest = 3117;  // 移除装备请求
   //响应
   MSG_GuardianResponse = 3500;  // 宠物响应
+  MSG_PetInfoResponse = 3502;  // 宠物信息响应
+
   MSG_SetFightingPetResponse = 3511;  // 设置出战宠物响应
   MSG_SetWatchingPetResponse = 3512;  // 设置观战宠物响应
   //########################## 地图 4000-5000 ##########################
@@ -168,35 +172,8 @@ message HeartBeatBoth {
 message ErrorPopupResponse {
   string msg = 1;//错误信息
 }
-//地图信息
-message MapInfo {
-  int32 map_id = 1;//地图ID
-  int32 direction = 2;//方向
-  int32 x = 3;//x坐标
-  int32 y = 4;//y坐标	
-}
-// 角色信息
-message PlayerDisplayInfo {
-  uint32 id = 1;      // 角色ID
-  string name = 2;          // 角色名称
-  int32 name_color=3; 
-  uint32 level = 4;          // 等级
-  int32 school = 5;        // 门派
-  int32 role_model = 6;      // 角色模型ID(配置表ID)
-  int32 weapon_model = 7;      // 武器模型ID(配置表ID)
-  int32 fashion_model = 8;  // 时装模型ID(配置表ID)
-  int32 aura_model = 9;      // 光环模型ID(配置表ID)
-  int32 footprint_model = 10;  // 脚印模型ID(配置表ID)
-  int32 title_id = 11;      // 称谓ID(配置表ID)
-  int32 title_effect_id = 12;  // 称谓特效ID(配置表ID)
-  int32 mount_model = 13;      // 坐骑模型ID(配置表ID)
-  repeated int32 color_scheme = 14;      // 染色
-  int32 team_logo = 15;//队标
-  int32 team_id = 16;//队伍ID
-  int32 stall_id = 17;//摆摊ID
-  int32 fight_id = 18;//战斗id
-  int32 action_id=19;//动作id
-}
+
+
 
 //发送选项通知
 message SendOptionResponse {

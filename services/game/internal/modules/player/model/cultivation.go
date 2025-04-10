@@ -33,7 +33,7 @@ type PlayerCultivation struct {
 }
 
 // NewPlayerCultivation 创建玩家修炼系统
-func NewPlayerCultivation() *PlayerCultivation {
+func NewCultivation() *PlayerCultivation {
 	return &PlayerCultivation{
 		Player: RoleCultivation{
 			Cultivations: [5]Cultivation{

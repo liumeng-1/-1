@@ -100,11 +100,7 @@ func (h *WorldHandler) EnterTransporter(request engine.Request) {
 		log.Errorf("传送失败", err)
 	}
 	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_ChangeMapResponse), &pb.ChangeMapResponse{
-		MapInfo: &pb.MapInfo{
-			MapId: playerEntity.Map.MapID,
-			X:     playerEntity.Map.PosX,
-			Y:     playerEntity.Map.PosY,
-		},
+		MapInfo: playerEntity.Map.ToProto(),
 	})
 }
 
@@ -128,7 +124,7 @@ func (h *WorldHandler) NpcDialogue(request engine.Request) {
 		return
 	}
 	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_NpcDialogueResponse), &pb.NpcDialogueResponse{
-		NpcId:  msg.GetNpcId(),
+		NpcId: msg.GetNpcId(),
 	})
 
 }

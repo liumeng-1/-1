@@ -31,7 +31,7 @@ func RandFloat32(min, max float32) float32 {
 // 发送错误消息
 func SendError(conn engine.Connection, err error) {
 
-	if err := conn.SendProtoMsg(uint32(pb.MsgID_MSG_ErrorInfoResponse), &pb.ErrorInfoResponse{
+	if err = conn.SendProtoMsg(uint32(pb.MsgID_MSG_ErrorInfoResponse), &pb.ErrorInfoResponse{
 		Msg: err.Error(),
 	}); err != nil {
 		log.Errorf("发送错误消息失败: %v", err)
@@ -56,18 +56,18 @@ func SendTip(conn engine.Connection, message string) {
 
 
 
-// ValidatePlayerName 验证角色名称
+// ValidatePlayerName 验证名称
 func ValidatePlayerName(name string) error {
 	if name == "" {
-		return fmt.Errorf("角色名称不能为空")
+		return fmt.Errorf("名称不能为空")
 	}
 
 	// 角色名长度限制：2-12个字符
 	if len(name) < 2 {
-		return fmt.Errorf("角色名称长度不能小于2")
+		return fmt.Errorf("名称长度不能小于2")
 	}
 	if len(name) > 12 {
-		return fmt.Errorf("角色名称长度不能大于12")
+		return fmt.Errorf("名称长度不能大于12")
 	}
 
 	// 角色名只能包含中文、字母、数字
@@ -77,7 +77,7 @@ func ValidatePlayerName(name string) error {
 		return fmt.Errorf("系统错误: %w", err)
 	}
 	if !matched {
-		return fmt.Errorf("角色名称只能包含中文、字母、数字")
+		return fmt.Errorf("名称只能包含中文、字母、数字")
 	}
 
 	return nil

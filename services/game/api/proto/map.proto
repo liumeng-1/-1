@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package pb;
 
-import "common.proto";
+import "player.proto";
 
 
 // Go 包路径
@@ -35,7 +35,7 @@ message NpcDialogueRequest {
 
 //添加玩家
 message PlayerEnterResponse {
-  PlayerDisplayInfo  player_display_info = 1;
+  Display  player_display_info = 1;
   MapInfo map_info = 2;
 }
 

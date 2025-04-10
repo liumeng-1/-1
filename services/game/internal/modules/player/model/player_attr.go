@@ -3,11 +3,13 @@ package model
 import (
 	"math"
 	"server/services/game/internal/common/datatable/table"
-	
+
 	"sync"
 )
+
 // 基础属性类型
 type AttrType uint8
+
 const (
 	AttrConstitution             AttrType = iota + 1 // 体质
 	AttrMagicPower                                   // 魔力
@@ -22,8 +24,10 @@ const (
 	AttrMana                                         // 魔法
 	AttrHP                                           // 气血
 	AttrDefense                                      // 防御
-	SpecialAttrMagicDamage                           // 法术伤害
-	SpecialAttrMagicDefense                          // 法术防御
+	AttrMagicDamage                                  // 法术伤害
+	AttrMagicDefense                                 // 法术防御
+	AttrStamina                                      // 体力
+	AttrVitality                                     // 活力
 	SpecialAttrHeal                                  // 治疗能力
 	SpecialAttrHPRecover                             // 气血回复效果
 	SpecialAttrFixedDamage                           // 固定伤害
@@ -37,16 +41,15 @@ const (
 	SpecialAttrPhyCritical                           // 物理暴击等级
 	SpecialAttrAntiMagCritical                       // 抗法术暴击等级
 	SpecialAttrAntiSeal                              // 抵抗封印等级
-	AttrStamina                                      // 体力
-	AttrVitality                                     // 活力
+	SpecialAttrDodge                                 //躲闪
 	AttrHPPercent                                    // 气血百分比
 	AttrMPPercent                                    // 魔法百分比
 )
 
 // AttrCalculator 属性计算器
 type Attr struct {
-	BaseAttrs    map[AttrType]uint32   // 基础属性保持int32
-	BattleAttrs  map[AttrType]uint32   // 战斗属性
+	BaseAttrs    map[AttrType]uint32  // 基础属性保持int32
+	BattleAttrs  map[AttrType]uint32  // 战斗属性
 	PercentBonus map[AttrType]float32 // 百分比必须是float32
 }
 
@@ -54,8 +57,8 @@ var (
 	calculatorPool = sync.Pool{
 		New: func() interface{} {
 			return &Attr{
-				BaseAttrs:    make(map[AttrType]uint32, 5),   // 基础属性保持int32
-				BattleAttrs:  make(map[AttrType]uint32, 28),  // 战斗属性
+				BaseAttrs:    make(map[AttrType]uint32, 5),  // 基础属性保持int32
+				BattleAttrs:  make(map[AttrType]uint32, 28), // 战斗属性
 				PercentBonus: make(map[AttrType]float32, 2), // 百分比必须是float32
 			}
 		},
@@ -73,11 +76,11 @@ func (p *Player) Calculate() {
 	p.Attr.reset()
 
 	// 1.1 初始基础属性
-	p.Attr.BaseAttrs[AttrStrength] = p.Strength         // 力量
-	p.Attr.BaseAttrs[AttrMagicPower] = p.MagicPower     // 魔力
-	p.Attr.BaseAttrs[AttrConstitution] = p.Constitution // 体质
-	p.Attr.BaseAttrs[AttrEndurance] = p.Endurance       // 耐力
-	p.Attr.BaseAttrs[AttrAgility] = p.Agility           // 敏捷
+	p.Attr.BaseAttrs[AttrStrength] = p.BaseInfo.Strength         // 力量
+	p.Attr.BaseAttrs[AttrMagicPower] = p.BaseInfo.MagicPower     // 魔力
+	p.Attr.BaseAttrs[AttrConstitution] = p.BaseInfo.Constitution // 体质
+	p.Attr.BaseAttrs[AttrEndurance] = p.BaseInfo.Endurance       // 耐力
+	p.Attr.BaseAttrs[AttrAgility] = p.BaseInfo.Agility           // 敏捷
 
 	//师门技能
 	for _, skill := range p.Skill.SchoolSkills {
@@ -104,7 +107,7 @@ func (p *Player) Calculate() {
 	}
 
 	// 2. 根据累加后的基础属性计算战斗属性
-	p.Attr.calculateBattleAttrs(p.Race)
+	p.Attr.calculateBattleAttrs(p.BaseInfo.Race)
 
 	// 3. 应用百分比加成
 	p.Attr.applyPercentBonus()
@@ -207,7 +210,7 @@ func (ac *Attr) calculateBattleAttrs(race RaceType) {
 		ac.BattleAttrs[AttrHP] += uint32(math.Round(float64(con*6))) + 100
 
 	case RaceGod: // 仙族
-			ac.BattleAttrs[AttrDamage] += uint32(math.Round(float64(str*0.6))) + 40
+		ac.BattleAttrs[AttrDamage] += uint32(math.Round(float64(str*0.6))) + 40
 		ac.BattleAttrs[AttrAccuracy] += uint32(math.Round(float64(str*1.7))) + 30
 		ac.BattleAttrs[AttrDefense] += uint32(math.Round(float64(end * 1.6)))
 		ac.BattleAttrs[AttrSpirit] += uint32(math.Round(float64(str*0.2 + mag*0.9 + con*0.3 + end*0.2)))
@@ -231,25 +234,26 @@ func (ac *Attr) applyPercentBonus() {
 
 // syncAttrsToPlayer 同步属性到玩家对象
 func (ac *Attr) syncAttrsToPlayer(p *Player) {
-	p.MaxStamina = p.Level*5 + 10 + ac.BaseAttrs[AttrStamina]
-	p.MaxEnergy = p.Level*5 + 10 + ac.BaseAttrs[AttrVitality]
-	if p.Stamina > p.MaxStamina {
-		p.Stamina = p.MaxStamina
+	p.BaseInfo.MaxStamina = p.BaseInfo.Level*5 + 10 + ac.BaseAttrs[AttrStamina]
+	p.BaseInfo.MaxEnergy = p.BaseInfo.Level*5 + 10 + ac.BaseAttrs[AttrVitality]
+	if p.BaseInfo.Stamina > p.BaseInfo.MaxStamina {
+		p.BaseInfo.Stamina = p.BaseInfo.MaxStamina
 	}
-	if p.Energy > p.MaxEnergy {
-		p.Energy = p.MaxEnergy
+	if p.BaseInfo.Energy > p.BaseInfo.MaxEnergy {
+		p.BaseInfo.Energy = p.BaseInfo.MaxEnergy
 	}
 	// 更新HP上限
-	p.MaxHP = ac.BattleAttrs[AttrHP]
-	if p.HPCap > p.MaxHP {
-		p.HPCap = p.MaxHP
+	p.BaseInfo.MaxHP = ac.BattleAttrs[AttrHP]
+	if p.BaseInfo.HPCap > p.BaseInfo.MaxHP {
+		p.BaseInfo.HPCap = p.BaseInfo.MaxHP
 	}
-	if p.HP > p.HPCap {
-		p.HP = p.HPCap
+	if p.BaseInfo.HP > p.BaseInfo.HPCap {
+		p.BaseInfo.HP = p.BaseInfo.HPCap
 	}
 	// 更新MP上限
-	p.MaxMP = ac.BattleAttrs[AttrMana]
-	if p.MP > p.MaxMP {
-		p.MP = p.MaxMP
+	p.BaseInfo.MaxMP = ac.BattleAttrs[AttrMana]
+	if p.BaseInfo.MP > p.BaseInfo.MaxMP {
+		p.BaseInfo.MP = p.BaseInfo.MaxMP
 	}
+
 }

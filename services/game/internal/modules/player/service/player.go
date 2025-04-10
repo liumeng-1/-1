@@ -214,8 +214,8 @@ func (s *PlayerService) BroadcastSpecifiedPlayers(playerIDs []uint32, msgID uint
 
 // 发送队伍消息
 func (s *PlayerService) SendTeam(team *socialModel.Team) {
-	members := make([]*pb.PlayerDisplayInfo, 0)
-	applyList := make([]*pb.PlayerDisplayInfo, 0)
+	members := make([]*pb.Display, 0)
+	applyList := make([]*pb.Display, 0)
 	
 	for _, playerID := range team.GetMemberIDs() {
 		player, ok := s.onlinePlayers.Get(playerID)
@@ -223,8 +223,8 @@ func (s *PlayerService) SendTeam(team *socialModel.Team) {
 			team.RemoveMember(playerID)
 		}
 		
-		members = append(members,player.ToPlayerDisplayInfo())
-		applyList = append(applyList,player.ToPlayerDisplayInfo())
+		members = append(members,player.ToDisplayProto())
+		applyList = append(applyList,player.ToDisplayProto())
 	}
 	msg := &pb.TeamInfoResponse{
 		Id: team.ID,

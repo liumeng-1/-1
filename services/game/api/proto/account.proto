@@ -3,7 +3,7 @@ syntax = "proto3";
 package pb;
 
 
-import "common.proto";
+import "player.proto";
 
 // Go 包路径
 option go_package = "server/services/game/internal/pb";
@@ -50,7 +50,7 @@ message SelectPlayerRequest {
 // 登录响应
 message LoginResponse {
  
-  repeated PlayerDisplayInfo players = 1; //角色列表
+  repeated Display players = 1; //角色列表
 }
 // 注册响应
 message RegisterResponse {
@@ -58,6 +58,6 @@ message RegisterResponse {
 }
 //创建角色响应
 message CreatePlayerResponse {
-  PlayerDisplayInfo player = 1;    // 角色信息
+  Display player = 1;    // 角色信息
 }
 //########################## 消息定义 ##########################

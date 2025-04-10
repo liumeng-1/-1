@@ -107,56 +107,8 @@ func (s *notifyModule) NotifyTitleListChange() {
 
 // NotifyAttrChange 通知属性变化
 func (s *notifyModule) NotifyAttrChange() {
-
-	// 构造属性更新消息
-	attrMsg := &pb.AttrChangeResponse{
-		BaseAttr: &pb.BaseAttr{
-			Constitution: s.Attr.BaseAttrs[model.AttrConstitution],
-			MagicPower:   s.Attr.BaseAttrs[model.AttrMagicPower],
-			Strength:     s.Attr.BaseAttrs[model.AttrStrength],
-			Endurance:    s.Attr.BaseAttrs[model.AttrEndurance],
-			Agility:      s.Attr.BaseAttrs[model.AttrAgility],
-			Potential:    s.Potential,
-		},
-		BattleAttr: &pb.BattleAttr{
-			Damage:     s.Attr.BattleAttrs[model.AttrDamage],
-			Accuracy:   s.Attr.BattleAttrs[model.AttrAccuracy],
-			Spirit:     s.Attr.BattleAttrs[model.AttrSpirit],
-			Speed:      s.Attr.BattleAttrs[model.AttrSpeed],
-			Dodge:      s.Attr.BattleAttrs[model.AttrDodge],
-			Defense:    s.Attr.BattleAttrs[model.AttrDefense],
-			MaxMana:    s.MaxMP,
-			Mana:       s.MP,
-			MaxHp:      s.MaxHP,
-			HpCap:      s.HPCap,
-			Hp:         s.HP,
-			MaxStamina: s.MaxStamina,
-			Stamina:    s.Stamina,
-			MaxEnergy:  s.MaxEnergy,
-			Energy:     s.Energy,
-			MaxRage:    s.MaxRage,
-			Rage:       s.Rage,
-		},
-		SpecialAttr: &pb.SpecialAttr{
-			MagicDamage:       s.Attr.BattleAttrs[model.SpecialAttrMagicDamage],
-			MagicDefense:      s.Attr.BattleAttrs[model.SpecialAttrMagicDefense],
-			Heal:              s.Attr.BattleAttrs[model.SpecialAttrHeal],
-			HpRecover:         s.Attr.BattleAttrs[model.SpecialAttrHPRecover],
-			FixedDamage:       s.Attr.BattleAttrs[model.SpecialAttrFixedDamage],
-			MagicDamageResult: s.Attr.BattleAttrs[model.SpecialAttrMagicDamageResult],
-			Block:             s.Attr.BattleAttrs[model.SpecialAttrBlock],
-			Critical:          s.Attr.BattleAttrs[model.SpecialAttrCritical],
-			Penetrate:         s.Attr.BattleAttrs[model.SpecialAttrPenetrate],
-			AntiPhyCritical:   s.Attr.BattleAttrs[model.SpecialAttrAntiPhyCritical],
-			MagicCritical:     s.Attr.BattleAttrs[model.SpecialAttrMagicCritical],
-			SealHit:           s.Attr.BattleAttrs[model.SpecialAttrSealHit],
-			PhyCritical:       s.Attr.BattleAttrs[model.SpecialAttrPhyCritical],
-			AntiMagCritical:   s.Attr.BattleAttrs[model.SpecialAttrAntiMagCritical],
-			AntiSeal:          s.Attr.BattleAttrs[model.SpecialAttrAntiSeal],
-		},
-	}
 	// 发送消息
-	s.sendMsg(uint32(pb.MsgID_MSG_AttrResponse), attrMsg)
+	s.sendMsg(uint32(pb.MsgID_MSG_AttrChangeResponse), &pb.AttrChangeResponse{BattleAttr:s.ToAttrProto()})
 }
 
 // NotifySchoolSkillChange 通知师门技能变化
@@ -239,17 +191,7 @@ func (s *notifyModule) NotifyShortcutChange() {
 
 func (s *notifyModule) NotifyBaseInfoChange() {
 	s.sendMsg(uint32(pb.MsgID_MSG_BaseInfoChangeResponse), &pb.BaseInfoChangeResponse{
-		BaseInfo: &pb.BaseInfo{
-			Id:         s.ID,
-			Level:      s.Level,
-			School:     int32(s.Player.School),
-			Sex:        int32(s.Player.Sex),
-			Popularity: s.Popularity,
-			Race:       int32(s.Player.Race),
-			Current:    s.Current,
-			Next:       s.Next,
-			Boundary:   int32(s.Player.Boundary),
-		},
+		BaseInfo: s.Player.BaseInfo.ToProto(),
 	})
 }
 

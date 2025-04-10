@@ -14,7 +14,10 @@ option csharp_namespace = "Game.Network";
 //########################## 请求消息 ##########################
 message GetGuardianPetRequest{}
 
-
+message ChangeGuardianNameRequest{
+  string name = 1;
+}
+message SetGuardianWatchRequest{}
 
 // 基础请求（可选，用于类型约束）
 message BasePetRequest {
@@ -63,7 +66,9 @@ message GuardianResponse{
   Guardian guardian = 1;
 }
 
-
+message PetInfoResponse{
+  repeated PetInfo pet_info = 1;
+}
 
 //返回出战召唤兽id
 message SetFightingPetResponse {
@@ -86,6 +91,11 @@ message Guardian{
   int32 exp = 7;//经验
   int32 max_exp = 8;//最大经验
 }
+
+
+
+
+
 // 宠物信息
 message PetInfo {
   uint32 id = 1;                    // 宠物ID

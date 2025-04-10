@@ -72,15 +72,15 @@ func (h *AccountHandler) CreatePlayer(request engine.Request) {
 	}
 
 	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_CreatePlayerResponse), &pb.CreatePlayerResponse{
-		Player: player.ToPlayerDisplayInfo(),
+		Player: player.ToDisplayProto(),
 	})
 }
 
 func (h *AccountHandler) SelectPlayer(request engine.Request) {
-	
+
 	msg := &pb.SelectPlayerRequest{}
 	err := proto.Unmarshal(request.GetData(), msg)
-	
+
 	if err != nil {
 		log.Errorf("反序列化选择玩家请求失败", err)
 		return
@@ -90,14 +90,14 @@ func (h *AccountHandler) SelectPlayer(request engine.Request) {
 		utils.SendError(request.GetConnection(), errors.New("获取账号ID失败"))
 		return
 	}
-	
+
 	players, err := h.accountService.GetPlayersByAccountID(h.ctx, accountId.(uint32))
 	if err != nil {
 		utils.SendError(request.GetConnection(), err)
 		return
 	}
-	
-	if msg.PlayerIndex> int32(len(players))  {
+
+	if msg.PlayerIndex > int32(len(players)) {
 		utils.SendError(request.GetConnection(), errors.New("玩家不存在"))
 		return
 	}
@@ -122,7 +122,7 @@ func (h *AccountHandler) AccountLogin(request engine.Request) {
 		return
 	}
 
-	players := make([]*pb.PlayerDisplayInfo, 0)
+	players := make([]*pb.Display, 0)
 
 	for _, playerID := range account.Players {
 		player, err := h.playerService.GetPlayer(h.ctx, playerID)
@@ -130,7 +130,7 @@ func (h *AccountHandler) AccountLogin(request engine.Request) {
 			log.Errorf("获取玩家失败", err)
 		}
 
-		players = append(players, player.ToPlayerDisplayInfo())
+		players = append(players, player.ToDisplayProto())
 	}
 	request.GetConnection().SetProperty("accountID", account.ID)
 

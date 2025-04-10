@@ -7,6 +7,7 @@ import (
 	"gale/log"
 	"gale/utils/eventbus"
 	"server/services/game/internal/common/cache"
+	"server/services/game/internal/common/utils"
 	"server/services/game/internal/modules/pet/config"
 
 	"server/services/game/internal/modules/pet/model"
@@ -76,8 +77,16 @@ func NewPetService(mongoDatabase *mongo.Database, redisClient *redis.Client, eve
 
 // 注册监听
 func (s *PetService) RegisterEvent() {
-
+	// 修改参数类型为双指针
+	_ = s.eventbus.Subscribe("pet.GetGuardian", func(ownerID uint32, guardian **model.Guardian) {
+		*guardian, _ = s.GetGuardian(context.Background(), ownerID) // 通过解引用修改外部指针
+	})
+	// 修改参数类型为双指针
+	_ = s.eventbus.Subscribe("pet.GetWatchingPet", func(ownerID uint32, pet **model.Pet) {
+		*pet, _ = s.GetWatchingPet(context.Background(), ownerID) // 通过解引用修改外部指针
+	})
 }
+
 func (s *PetService) CreatePet(ctx context.Context, ownerID uint32) error {
 	guardian := model.NewGuardian(ownerID, s.config.Guardian.ModelID, s.config.Guardian.Name)
 	return s.guardianCache.Set(ctx, guardian.ID, guardian)
@@ -88,6 +97,13 @@ func (s *PetService) DeletePet(ctx context.Context, ownerID uint32) {
 	if err := s.cache.Delete(ctx, ownerID); err != nil {
 		log.Errorf("删除玩家宠物失败: %v", err)
 	}
+}
+
+// 获取玩家所有宠物
+func (s *PetService) GetPets(ctx context.Context, ownerID uint32, opt *cache.FindOption) ([]*model.Pet, error) {
+    return s.cache.Find(ctx, bson.M{
+        "owner_id": ownerID,
+    }, opt)  // 改为传递FindOption参数
 }
 
 // GetPet 获取宠物
@@ -111,6 +127,46 @@ func (s *PetService) RemovePet(ctx context.Context, pet *model.Pet) error {
 	}
 	// 3. 从数据库删除(会自动处理缓存)
 	return s.cache.Delete(ctx, pet.ID)
+}
+
+// 获取守护兽
+func (s *PetService) GetGuardian(ctx context.Context, ownerID uint32) (*model.Guardian, error) {
+	return s.guardianCache.Get(ctx, ownerID)
+}
+
+// 守护兽改名
+func (s *PetService) ChangeGuardianName(ctx context.Context, ownerID uint32, name string) (*model.Guardian, error) {
+	guardian, err := s.guardianCache.Get(ctx, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	if err := utils.ValidatePlayerName(name); err != nil {
+		return nil, err
+	}
+	guardian.Name = name
+	return guardian, s.guardianCache.Update(ctx, ownerID, guardian, cache.UpdateOption{
+		Update: bson.M{
+			"$set": bson.M{
+				"name": name,
+			},
+		},
+	})
+}
+
+// 守护兽观看
+func (s *PetService) SetGuardianWatch(ctx context.Context, ownerID uint32) (*model.Guardian, error) {
+	guardian, err := s.guardianCache.Get(ctx, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	guardian.IsWatching = !guardian.IsWatching
+	return guardian, s.guardianCache.Update(ctx, ownerID, guardian, cache.UpdateOption{
+		Update: bson.M{
+			"$set": bson.M{
+				"is_watching": guardian.IsWatching,
+			},
+		},
+	})
 }
 
 // CreatePet 创建宠物
@@ -141,8 +197,8 @@ func (s *PetService) AddPet(ctx context.Context, ownerID uint32, modelID int32, 
 // Rename 改名
 func (s *PetService) Rename(ctx context.Context, pet *model.Pet, name string) error {
 
-	if len(name) < 2 || len(name) > 12 {
-		return fmt.Errorf("召唤兽名称长度必须在2-12之间")
+	if err := utils.ValidatePlayerName(name); err != nil {
+		return err
 	}
 	return s.cache.Update(ctx, pet.ID, pet, cache.UpdateOption{
 		Update: bson.M{
@@ -163,10 +219,7 @@ func (s *PetService) ChangeDye(ctx context.Context, pet *model.Pet, dyeID int32)
 		},
 	})
 }
-//获取守护兽
-func (s *PetService) GetGuardian(ctx context.Context, ownerID uint32) (*model.Guardian, error) {
-	return s.guardianCache.Get(ctx, ownerID)
-}
+
 // Train 驯养宠物
 func (s *PetService) Train(ctx context.Context, pet *model.Pet) error {
 

@@ -7,7 +7,7 @@ option go_package = "server/services/game/internal/pb";
 
 // C# 命名空间
 option csharp_namespace = "Game.Network";
-import "common.proto";
+
 //######################################请求消息######################################
 
 //移动请求
@@ -83,6 +83,27 @@ message ChangeDirResponse
     int32 direction=2;
 }
 
+//属性变更
+message AttrChangeResponse {
+    BattleAttr battle_attr = 1;//战斗属性
+}
+
+//基础信息变更
+message BaseInfoChangeResponse {
+    BaseInfo base_info = 1;//基础信息
+}
+//进入游戏
+message EnterGameResponse {
+    Display player_display_info = 1;//玩家显示信息
+    MapInfo map_info = 2;//地图信息
+    BaseInfo base_info = 3;//基础信息
+    BattleAttr battle_attr = 4;//战斗属性
+
+}
+
+
+
+
 // 师门技能更新
 message SchoolSkillResponse {
     repeated SchoolSkillInfo school_skills = 1;//师门技能
@@ -115,23 +136,90 @@ message TitleEffectResponse {
     //特效列表
     repeated TitleEffect effects = 1;
 }
-//属性变更
-message AttrChangeResponse {
-    BaseAttr base_attr = 1;//基础属性
-    BattleAttr battle_attr = 2;//战斗属性
-    SpecialAttr special_attr = 3;//特殊属性
+
+//######################################消息定义######################################
+//地图信息
+message MapInfo {
+    int32 map_id = 1;//地图ID
+    int32 direction = 2;//方向
+    int32 x = 3;//x坐标
+    int32 y = 4;//y坐标	
+    int32 action_state = 5;//动作状态
+  }
+  
+// 显示信息
+message Display {
+    uint32 id = 1;      // 角色ID
+    uint32 level = 2; // 等级
+    int32 school = 3; // 门派
+    string name = 4;          // 角色名称
+    int32 name_color=5; //名称颜色
+    int32 title = 6;      // 称谓ID(配置表ID)
+    int32 title_effect = 7;  // 称谓特效ID(配置表ID)
+    int32 role_model = 8;      // 角色模型ID(配置表ID)
+    int32 weapon_model = 9;      // 武器模型ID(配置表ID)
+    int32 fashion_model = 10;  // 时装模型ID(配置表ID)
+    int32 aura_model =11;      // 光环模型ID(配置表ID)
+    int32 footprint_model = 12;  // 脚印模型ID(配置表ID)
+    repeated int32 color_scheme = 13;      // 染色
+    int32 mount_model = 14;      // 坐骑模型ID(配置表ID)
+  }
+
+//基础信息
+message BaseInfo {
+    uint32 level = 1; // 等级
+    uint64 current_exp = 2;  //当前经验
+    uint64 level_up_exp = 3;//升级经验 
+    uint32 popularity = 4; // 人气
+    string guild_name=5;//帮派名称
+    uint32 guild_contribution=6;//帮派贡献
+    int32 school = 7; // 门派
+    uint32 school_contribution=8;//门派贡献
+    uint32 energy = 9; //当前体力
+    uint32 max_energy = 10; //体力上限
+    uint32 stamina = 11; //当前活力
+    uint32 max_stamina = 12; //活力上限
+    uint32 potential = 13; // 潜能
 }
 
-//基础信息变更
-message BaseInfoChangeResponse {
-    BaseInfo base_info = 1;//基础信息
+// 战斗属性
+message BattleAttr {
+    uint32 hp = 1; //当前气血
+    uint32 hp_cap = 2; //气血上限
+    uint32 max_hp = 3; //最大气血
+    uint32 mp = 4; //当前魔法
+    uint32 max_mp = 5; //最大魔法
+    uint32 sp = 6; //当前愤怒
+    uint32 max_sp = 7; //愤怒上限
+    uint32 constitution = 8; // 体质
+	uint32 magic_power = 9; // 魔力
+	uint32 strength = 10; // 力量
+	uint32 endurance = 11; // 耐力
+	uint32 agility = 12; // 敏捷
+    uint32 accuracy = 13; // 命中
+    uint32 damage = 14; // 伤害
+    uint32 defense = 15; // 防御
+    uint32 speed = 16; // 速度
+	uint32 magic_damage = 17;//法伤
+	uint32 magic_defense = 18;	//法防
+	uint32 healing_power = 19; // 治疗能力
+	uint32 hp_recover = 20; // 气血回复效果
+	uint32 fixed_damage = 21; // 固定伤害
+	uint32 magic_damage_result = 22; // 法术伤害结果
+	uint32 block =23; // 格挡值
+	uint32 critical = 24; // 狂暴等级
+	uint32 penetrate = 25; // 穿刺等级
+	uint32 anti_phy_critical = 26; // 抗物理暴击等级
+	uint32 magic_critical = 27; // 法术暴击等级
+	uint32 seal_hit = 28; // 封印命中等级
+	uint32 phy_critical = 29; // 物理暴击等级
+	uint32 anti_mag_critical = 30; // 抗法术暴击等级
+	uint32 anti_seal = 31; // 抵抗封印等级
+    uint32 dodge = 32; // 躲闪
 }
-//进入游戏
-message EnterGameResponse {
-    PlayerDisplayInfo player_display_info = 1;//玩家显示信息
-    MapInfo map_info = 2;//地图信息
-}
-//######################################消息定义######################################
+
+
+
 // 师门技能信息
 message SchoolSkillInfo {
     SkillInfo skill = 1;//技能
@@ -157,69 +245,6 @@ message ShortcutInfo {
     int32 skill_id = 2;//技能id
 }
 
-
-//五维属性
-message BaseAttr {
-    uint32 constitution = 1; // 体质
-	uint32 magic_power = 2; // 魔力
-	uint32 strength = 3; // 力量
-	uint32 endurance = 4; // 耐力
-	uint32 agility = 5; // 敏捷
-    uint32 potential = 6; // 潜能
-}
-//战斗属性
-message BattleAttr {
-    uint32 damage = 1; // 伤害
-	uint32 accuracy = 2; // 命中
-	uint32 spirit = 3; // 灵力
-	uint32 speed = 4; // 速度
-	uint32 dodge = 5; // 躲闪
-    uint32 defense = 6; // 防御
-    uint32 max_mana = 7; //最大魔法
-    uint32 mana = 8; //当前魔法
-    uint32 max_hp = 9; //最大气血
-    uint32 hp_cap = 10; //气血上限
-    uint32 hp = 11; //当前气血
-    uint32 max_energy = 12; //体力上限
-    uint32 energy = 13; //当前体力
-    uint32 max_stamina = 14; //活力上限
-    uint32 stamina = 15; //当前活力
-    uint32 max_rage = 16; //愤怒上限
-    uint32 rage = 17; //当前愤怒
-}
-// 特殊属性
-message SpecialAttr {
-    uint32 magic_damage = 1; // 法术伤害
-	uint32 magic_defense = 2; // 法术防御
-	uint32 heal = 3; // 治疗能力
-	uint32 hp_recover = 4; // 气血回复效果
-	uint32 fixed_damage = 5; // 固定伤害
-	uint32 magic_damage_result = 6; // 法术伤害结果
-	uint32 block = 7; // 格挡值
-	uint32 critical = 8; // 狂暴等级
-	uint32 penetrate = 9; // 穿刺等级
-	uint32 anti_phy_critical = 10; // 抗物理暴击等级
-	uint32 magic_critical = 11; // 法术暴击等级
-	uint32 seal_hit = 12; // 封印命中等级
-	uint32 phy_critical = 13; // 物理暴击等级
-	uint32 anti_mag_critical = 14; // 抗法术暴击等级
-	uint32 anti_seal = 15; // 抵抗封印等级
-}
-//基础信息
-message BaseInfo {
-    uint32 id = 1; // 玩家ID
-    uint32 level = 2; // 等级
-    int32 school = 3; // 门派
-    int32 sex = 4; // 性别
-    uint32 popularity = 5; // 人气
-    int32 boundary = 6; // 境界状态
-    int32 race = 7; // 种族
-    uint64 current = 8;  //当前经验
-    uint64 next = 9;//升级经验 
-    uint32 school_contribution=10;//门派贡献
-    string guild_name=11;//帮派名称
-    uint32 guild_contribution=12;//帮派贡献
-}
 
 // 称谓特效信息
 message TitleEffect {
