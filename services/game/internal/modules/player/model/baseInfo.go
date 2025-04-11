@@ -28,18 +28,20 @@ type BaseInfo struct {
 	School             SchoolType `bson:"school"`              // 0表示无门派
 	SchoolContribution uint32     `bson:"school_contribution"` // 门派贡献
 	// 活力相关
-	Stamina    uint32 `bson:"stamina"`     // 当前活力
-	MaxStamina uint32 `bson:"max_stamina"` // 活力上限
+	Stamina        uint32 `bson:"stamina"`         // 当前活力
+	MaxStamina     uint32 `bson:"max_stamina"`     // 活力上限
+	ReserveStamina uint32 `bson:"reserve_stamina"` // 储备活力 上限的1/4
 
 	// 体力相关
-	Energy       uint32 `bson:"energy"`       // 当前体力
-	MaxEnergy    uint32 `bson:"max_energy"`   // 体力上限
-	Strength     uint32 `bson:"strength"`     // 力量
-	Agility      uint32 `bson:"agility"`      // 敏捷
-	Constitution uint32 `bson:"constitution"` // 体质
-	MagicPower   uint32 `bson:"magic_power"`  // 魔力
-	Endurance    uint32 `bson:"endurance"`    // 耐力
-	Potential    uint32 `bson:"potential"`    // 潜能
+	Energy        uint32 `bson:"energy"`         // 当前体力
+	MaxEnergy     uint32 `bson:"max_energy"`     // 体力上限
+	ReserveEnergy uint32 `bson:"reserve_energy"` // 储备体力最大值上限的1/4
+	Strength      uint32 `bson:"strength"`       // 力量
+	Agility       uint32 `bson:"agility"`        // 敏捷
+	Constitution  uint32 `bson:"constitution"`   // 体质
+	MagicPower    uint32 `bson:"magic_power"`    // 魔力
+	Endurance     uint32 `bson:"endurance"`      // 耐力
+	Potential     uint32 `bson:"potential"`      // 潜能
 
 }
 
@@ -58,8 +60,11 @@ func NewBaseInfo(modelInfo *ModelInfo, cfg *config.Config) *BaseInfo {
 		Stamina:    10,
 		MaxStamina: 10,
 		// 体力相关
-		Energy:       10,
-		MaxEnergy:    10,
+		Energy:         10,
+		MaxEnergy:      10,
+		ReserveStamina: 0,
+		ReserveEnergy:  0,
+
 		Strength:     InitialStats[modelInfo.Race][0],
 		Agility:      InitialStats[modelInfo.Race][1],
 		Constitution: InitialStats[modelInfo.Race][2],
@@ -86,6 +91,8 @@ func (m *BaseInfo) ToProto() *pb.BaseInfo {
 		Energy:             m.Energy,
 		MaxEnergy:          m.MaxEnergy,
 		Potential:          m.Potential,
+		ReserveEnergy:      m.ReserveEnergy,
+		ReserveStamina:     m.ReserveStamina,
 	}
 
 }

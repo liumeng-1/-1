@@ -85,6 +85,9 @@ func (s *PetService) RegisterEvent() {
 	_ = s.eventbus.Subscribe("pet.GetWatchingPet", func(ownerID uint32, pet **model.Pet) {
 		*pet, _ = s.GetWatchingPet(context.Background(), ownerID) // 通过解引用修改外部指针
 	})
+	_ = s.eventbus.Subscribe("pet.GetPetsend", func(ownerID uint32, pet *[]*model.Pet) {
+		*pet, _ = s.GetPets(context.Background(), ownerID, nil) // 通过解引用修改外部指针
+	})
 }
 
 func (s *PetService) CreatePet(ctx context.Context, ownerID uint32) error {
@@ -101,9 +104,9 @@ func (s *PetService) DeletePet(ctx context.Context, ownerID uint32) {
 
 // 获取玩家所有宠物
 func (s *PetService) GetPets(ctx context.Context, ownerID uint32, opt *cache.FindOption) ([]*model.Pet, error) {
-    return s.cache.Find(ctx, bson.M{
-        "owner_id": ownerID,
-    }, opt)  // 改为传递FindOption参数
+	return s.cache.Find(ctx, bson.M{
+		"owner_id": ownerID,
+	}, opt) // 改为传递FindOption参数
 }
 
 // GetPet 获取宠物

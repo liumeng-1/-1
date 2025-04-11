@@ -1,7 +1,7 @@
 syntax = "proto3";
 
 package pb;
-
+import "pet.proto";
 // Go 包路径
 option go_package = "server/services/game/internal/pb";
 
@@ -26,6 +26,14 @@ message ChangeDirRequest
 {
     int32 direction=1;
 }
+//加点请求
+message AddPointRequest
+{
+   repeated uint32 point=1;
+}
+//升级请求
+message LevelUpRequest{}
+
 
 // 升级师门技能
 message UpgradeSchoolSkillRequest {   
@@ -98,6 +106,7 @@ message EnterGameResponse {
     MapInfo map_info = 2;//地图信息
     BaseInfo base_info = 3;//基础信息
     BattleAttr battle_attr = 4;//战斗属性
+    repeated PetInfo pets = 5;//宠物数据
 
 }
 
@@ -180,6 +189,8 @@ message BaseInfo {
     uint32 stamina = 11; //当前活力
     uint32 max_stamina = 12; //活力上限
     uint32 potential = 13; // 潜能
+    uint32 reserve_energy = 14;//储备体力
+    uint32 reserve_stamina = 15;    //储备活力
 }
 
 // 战斗属性

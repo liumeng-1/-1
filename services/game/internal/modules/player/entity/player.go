@@ -6,6 +6,7 @@ import (
 	"gale/log"
 	"gale/utils/eventbus"
 	"server/services/game/internal/common/cache"
+	petModel "server/services/game/internal/modules/pet/model"
 	"server/services/game/internal/modules/player/config"
 	"server/services/game/internal/modules/player/entity/module"
 	"server/services/game/internal/modules/player/model"
@@ -78,15 +79,24 @@ func NewPlayerEntity(player *model.Player, conn engine.Connection, config *confi
 func (p *PlayerEntity) LoginGame() error {
 	p.LoginAt = time.Now()
 	p.Calculate()
+	var pets []*petModel.Pet
+	//发送宠物信息
+	p.eventbus.Publish("pet.GetPetsend", p.ID, &pets)
+	var petMsg []*pb.PetInfo
+	if pets != nil {
+		for _, pet := range pets {
+			petMsg = append(petMsg, pet.ToProto()) 
+		}
+	}
 	p.SendMsg(uint32(pb.MsgID_MSG_EnterGameResponse), &pb.EnterGameResponse{
 		PlayerDisplayInfo: p.Player.ToDisplayProto(),
 		MapInfo:           p.Player.Map.ToProto(),
 		BaseInfo:          p.Player.BaseInfo.ToProto(),
 		BattleAttr:        p.Player.ToAttrProto(),
+		Pets:              petMsg,
 	})
 	//发送道具信息
-	p.eventbus.Publish("pet.send", p.ID)
-	//发送宠物信息
+
 	//发送任务信息
 	return p.MapModule.EnterMap()
 

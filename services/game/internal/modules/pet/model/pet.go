@@ -439,7 +439,7 @@ func (p *Pet) AddPoints(points [5]int32) {
 }
 
 // ToPB 转换为PB消息
-func (p *Pet) ToPB() *pb.PetInfo {
+func (p *Pet) ToProto() *pb.PetInfo {
 	return &pb.PetInfo{
 		Id:      p.ID,
 		Name:    p.Name,

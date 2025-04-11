@@ -41,6 +41,9 @@ enum MsgID {
   MSG_MoveRequest = 1000;  // 移动请求
   MSG_ChangeActionRequest=1001;//更换动作请求
   MSG_ChangeDirRequest=1002;//更改方向请求
+  MSG_AddAttrRequest = 1004;  // 加点请求
+  MSG_LevelUpRequest = 1005;  // 升级请求
+
 
 
   
