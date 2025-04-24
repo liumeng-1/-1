@@ -41,6 +41,7 @@ import (
 
 func main() {
 	// 1. 加载配置
+	
 	cfg := new(config.Config)
 	if err := conf.LoadAndWatch("configs/game.yaml", cfg); err != nil {
 		panic("加载配置失败: " + err.Error())

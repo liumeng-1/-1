@@ -23,40 +23,53 @@ message SetGuardianWatchRequest{}
 message BasePetRequest {
   uint32 pet_id = 1;
 }
-
+//重命名宠物请求
+message PetRenameRequest {
+  uint32 pet_id = 1;
+  string new_name = 2;  
+}
+//放生宠物请求
+message PetReleaseRequest {
+  uint32 pet_id = 1;
+}
+//宠物加点请求
+message PetAddPotentialRequest {
+  uint32 pet_id = 1;
+  repeated int32 potential = 2;
+}
+//改变模型请求  
+message PetChangeModelRequest {
+  uint32 pet_id = 1;
+  int32 model_id = 2; 
+}
 //设置出战
-message SetFightingPetRequest {
+message PetSetFightingRequest {
     uint32 pet_id = 1;
 }
 //设置观战
-message SetWatchingPetRequest {
+message PetSetWatchingRequest {
     uint32 pet_id = 1;
 }
 // 训练
-message TrainPetRequest {
+message PetTrainRequest {
   uint32 pet_id = 1;
 }
 
-// 重命名操作
-message RenamePetRequest {
-    uint32 pet_id = 1;
-  string new_name = 2;
-}
 
 // 染色操作
-message ChangeDyeRequest {
+message PetChangeDyeRequest {
     uint32 pet_id = 1;
   int32 dye_id = 2;
 }
 // 穿戴装备
-message WearEquipRequest {
+message PetWearEquipRequest {
     uint32 pet_id = 1;
   int32 slot = 2;
   int32 item_id = 3;
 }
 
 // 移除装备
-message RemoveEquipRequest {
+message PetRemoveEquipRequest {
     uint32 pet_id = 1;
   int32 slot = 2;
 }

@@ -33,6 +33,7 @@ func (h *SocialHandler) ValidatePlayerID(request engine.Request) {
 		request.Abort()
 		return
 	}
+	
 	request.Set("player", player)
 	request.RouterSlicesNext()
 }

@@ -8,7 +8,30 @@ option go_package = "server/services/game/internal/pb";
 option csharp_namespace = "Game.Network";
 
 //########################## 请求消息 ##########################
+// 基础请求（可选，用于类型约束）
+message BaseItemRequest {
+    uint32 item_id = 1;
+  }
+//交换物品位置
+message ExchangeItemRequest {
+    int32 item_id = 1; //物品id
+    int32 item_pos = 2; //物品位置
+}
+//使用物品请求
+message UseItemRequest {
+    int32 item_id = 1; //物品id
+   
+}
+//仓库存放物品
+message StoreItemRequest {
+    int32 item_id = 1; //物品id
+    
+}
+//仓库取走物品
+message RetrieveItemRequest {
+    int32 item_id = 1; //物品id
 
+}
 
 //########################## 响应消息 ##########################
 

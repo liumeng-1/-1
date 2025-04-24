@@ -215,6 +215,11 @@ func (h *PlayerHandler) ChangeDirection(request engine.Request) {
 	playerEntity.SetActionState(msg.Direction)
 
 }
+func (h *PlayerHandler) ExitGame(request engine.Request) {
+	if playerId, ok :=request.GetConnection().GetPlayerID(); ok {
+		h.playerService.PlayerLogout(h.ctx,playerId)
+	}
+}
 
 // 验证玩家id
 func (h *PlayerHandler) ValidatePlayerID(request engine.Request) {
@@ -230,12 +235,14 @@ func (h *PlayerHandler) ValidatePlayerID(request engine.Request) {
 	}
 	request.Set("player", player)
 	request.RouterSlicesNext()
+	
 }
 
 // 注册路由
 func (h *PlayerHandler) RegisterRouter(engine *engine.GaleEngine) {
 	playerGroup := engine.Group(1000, 2000, h.ValidatePlayerID)
 	{
+		playerGroup.AddHandler(uint32(pb.MsgID_MSG_ExitGameRequest), h.ExitGame)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_MoveRequest), h.Move)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_TitleOperationRequest), h.TitleOperation)
 		playerGroup.AddHandler(uint32(pb.MsgID_MSG_UpgradeSchoolSkillRequest), h.UpgradeSchoolSkill)

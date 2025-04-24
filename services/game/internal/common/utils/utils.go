@@ -64,10 +64,10 @@ func ValidatePlayerName(name string) error {
 
 	// 角色名长度限制：2-12个字符
 	if len(name) < 2 {
-		return fmt.Errorf("名称长度不能小于2")
+		return fmt.Errorf("名称长度不能小于2字符")
 	}
 	if len(name) > 12 {
-		return fmt.Errorf("名称长度不能大于12")
+		return fmt.Errorf("名称长度不能大于12字符")
 	}
 
 	// 角色名只能包含中文、字母、数字

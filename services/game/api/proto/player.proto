@@ -9,7 +9,8 @@ option go_package = "server/services/game/internal/pb";
 option csharp_namespace = "Game.Network";
 
 //######################################请求消息######################################
-
+//退出游戏
+message ExitGameRequest{}
 //移动请求
 message MoveRequest {
     int32 x = 1;
@@ -69,7 +70,15 @@ message TitleOperationRequest {
     int32 title_id = 1;//称谓ID
 	TitleOperationType operation_type = 2;//操作类型
 }
-
+// 染色请求
+message ColorRequest {
+    repeated int32 color_scheme = 1;//染色方案
+	
+}
+//改名请求
+message NameRequest {
+    string name = 1;//角色名称	
+}
 //######################################返回消息######################################
 //移动响应
 message MoveResponse {

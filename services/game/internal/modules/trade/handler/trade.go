@@ -13,6 +13,7 @@ func NewTradeHandler(tradeService service.Service) *TradeHandler {
 	return &TradeHandler{
 		tradeService: tradeService,
 	}
+	
 }
 
 // RegisterRouter 注册路由

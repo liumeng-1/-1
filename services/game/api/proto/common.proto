@@ -17,7 +17,7 @@ enum MsgID {
   MSG_ErrorInfoResponse = 3;  // 错误
   MSG_BroadcastResponse = 4;  // 广播
   MSG_NoticeResponse = 5;  // 公告
-  MSG_ErrorPopupResponse = 6;  // 错误弹窗
+  MSG_ErrorPopupResponse = 6;  // 错误弹窗强制断开
   MSG_SendOptionResponse = 7;  // 发送选项通知
   MSG_ConfirmRequest = 8;  // 确认请求
   //########################## GM  200-500 ##########################
@@ -38,15 +38,19 @@ enum MsgID {
   MSG_SelectPlayerResponse = 553;  // 选择角色响应
   //########################## 玩家 1000-2000 ##########################
   //请求
-  MSG_MoveRequest = 1000;  // 移动请求
-  MSG_ChangeActionRequest=1001;//更换动作请求
-  MSG_ChangeDirRequest=1002;//更改方向请求
+  MSG_ExitGameRequest = 1000;  // 退出游戏请求
+  MSG_MoveRequest = 1001;  // 移动请求
+  MSG_ChangeActionRequest=1002;//更换动作请求
+  MSG_ChangeDirRequest=1003;//更改方向请求
   MSG_AddAttrRequest = 1004;  // 加点请求
   MSG_LevelUpRequest = 1005;  // 升级请求
-
-
-
-  
+  MSG_ChangeDyeRequest = 1006;  // 染色请求
+  MSG_RenameRequest = 1007;  // 改名请求
+  //设置交易开关
+  //设置给予开关
+  //设置查看装备开关
+  //设置屏蔽变身开关
+  //火眼金睛使用
   MSG_UpgradeSchoolSkillRequest = 1051;  // 升级师门技能请求
   MSG_UpgradeLifeSkillRequest = 1052;  // 升级生活技能请求
   MSG_SetShortcutRequest = 1053;  // 设置技能快捷键请求
@@ -62,6 +66,8 @@ enum MsgID {
 
 
 
+
+
   MSG_SchoolSkillResponse = 1522;  // 师门技能响应
   MSG_LifeSkillResponse = 1523;  // 生活技能响应
   MSG_QuestSkillResponse = 1524;  // 剧情技能响应
@@ -72,6 +78,17 @@ enum MsgID {
   //########################## 道具 2000-3000 ##########################
   //请求
 
+  MSG_ExchangeItemRequest = 2000;  // 交换物品位置请求
+  MSG_UseItemRequest = 2001;  // 使用物品请求
+  MSG_StoreItemRequest = 2002;  // 仓库存放物品请求
+  MSG_RetrieveItemRequest = 2003;  // 仓库取走物品请求
+   //设置密码锁
+  //解锁密码锁
+  
+  //空间互换
+ //背包整理
+ //物品仓库整理
+  
   //响应
   
   //########################## 宠物 3000-4000 ##########################
@@ -80,19 +97,29 @@ enum MsgID {
   MSG_ChangeGuardianNameRequest = 3001;  // 重命名宠物请求
   MSG_SetGuardianWatchRequest = 3002;  // 设置观看宠物请求
   //3100之后 是召唤兽
-  MSG_SetFightingPetRequest = 3111;  // 设置出战宠物请求
-  MSG_SetWatchingPetRequest = 3112;  // 设置观战宠物请求
-  MSG_TrainPetRequest = 3113;  // 训练宠物请求
-  MSG_RenamePetRequest = 3114;  // 重命名宠物请求
-  MSG_ChangeDyeRequest = 3115;  // 染色宠物请求
-  MSG_WearEquipRequest = 3116;  // 穿戴装备请求
-  MSG_RemoveEquipRequest = 3117;  // 移除装备请求
+  MSG_PetReleaseRequest = 3100;  // 放生宠物请求
+  MSG_PetAddPotentialRequest = 3101;  // 宠物加点请求
+  MSG_PetChangeModelRequest = 3102;  // 改变模型请求
+  MSG_PetSetFightingRequest = 3111;  // 设置出战宠物请求
+  MSG_PetSetWatchingRequest = 3112;  // 设置观战宠物请求
+  MSG_PetTrainRequest = 3113;  // 训练宠物请求
+  MSG_PetRenameRequest = 3114;  // 重命名宠物请求
+  MSG_PetChangeDyeRequest = 3115;  // 染色宠物请求
+  MSG_PetWearEquipRequest = 3116;  // 穿戴装备请求
+  MSG_PetRemoveEquipRequest = 3117;  // 移除装备请求
+  //宠物技能认证
+  MSG_MountReleaseRequest = 3300;   //坐骑放生请求
+  //坐骑改名请求
+  // 坐骑骑乘请求
+   //坐骑驯养请求
+   //坐骑加点请求
+   //坐骑饰品染色
+   //坐骑染色
   //响应
   MSG_GuardianResponse = 3500;  // 宠物响应
   MSG_PetInfoResponse = 3502;  // 宠物信息响应
-
-  MSG_SetFightingPetResponse = 3511;  // 设置出战宠物响应
-  MSG_SetWatchingPetResponse = 3512;  // 设置观战宠物响应
+  MSG_PetSetFightingResponse = 3511;  // 设置出战宠物响应
+  MSG_PetSetWatchingResponse = 3512;  // 设置观战宠物响应
   //########################## 地图 4000-5000 ##########################
   //请求
   MSG_UpdatePositionRequest = 4000;  // 更新坐标请求
@@ -121,6 +148,11 @@ enum MsgID {
   MSG_RejectApplyRequest = 5009; //拒绝申请请求
   MSG_AgreeApplyRequest = 5010; //同意申请请求
   MSG_ChangeTeamLogoRequest = 5011; //更换队标请求
+
+  //添加好友请求
+  //删除好友请求
+  //修改备注请求
+
   //聊天5100-5200
   MSG_SendChatRequest =5100; //聊天请求
   //响应
@@ -128,7 +160,16 @@ enum MsgID {
   MSG_TeamInfoResponse = 5502; //队伍信息响应
   //########################## 经济 6000-7000 ##########################
   //请求
+  MSG_GiveItemRequest = 6000;//赠送物品请求
+  MSG_TradeRequest = 6001; //交易请求
+  MSG_LockTradeRequest = 6002; //锁定交易请求
+  MSG_ConfirmTradeRequest = 6003; //确认交易请求
+  MSG_CancelTradeRequest = 6004; //取消交易请求
 
+  //获取商会信息
+  //商会上架物品
+  //商会购买物品
+  //商会购买宠物
   //响应
  
   //########################## 任务 7000-8000 ##########################
@@ -138,12 +179,16 @@ enum MsgID {
  
   //########################## 战斗 8000-9000 ##########################
   //请求
- 
+  
+  MSG_PlayerPveRequest = 8000; //玩家切磋
   //响应
  
-  //########################## 玩法 9000-9999 ##########################
+  //########################## 活动玩法 9000-9999 ##########################
   //请求
  
+  MSG_GetRankInfoRequest = 9000; //获取排行榜信息
+  //签到处理
+  //获取签到信息
   //响应
  
 }

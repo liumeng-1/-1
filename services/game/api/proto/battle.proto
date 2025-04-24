@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package pb;
+
+
+
+
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+//########################## 请求消息 ##########################
+//玩家切磋请求
+message PlayerPveRequest {
+    uint32 player_id = 1; //玩家ID
+}
+
+
+//########################## 返回消息 ##########################
+
+
+
+//########################## 消息定义 ##########################

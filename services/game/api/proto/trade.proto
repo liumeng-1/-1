@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package pb;
+
+
+
+
+// Go 包路径
+option go_package = "server/services/game/internal/pb";
+
+// C# 命名空间
+option csharp_namespace = "Game.Network";
+
+//########################## 请求消息 ##########################
+//赠送物品请求
+message GiveItemRequest {
+ //银子数量
+ int64 gold = 1;
+repeated ItemInfo item_infos = 2;
+}
+//交易请求
+message TradeRequest {
+ //交易ID
+ int64 trade_Id = 1;
+}
+//锁定交易请求
+message LockTradeRequest {
+ //物品信息
+ repeated ItemInfo item_infos = 1;
+ repeated uint32 pet_ids = 2;// 召唤兽信息id
+}
+//确认交易请求
+message ConfirmTradeRequest {}
+//取消交易请求
+message CancelTradeRequestuest {}
+//########################## 返回消息 ##########################
+
+
+
+//########################## 消息定义 ##########################
+//物品信息
+message ItemInfo {
+ //物品ID
+ int32 itemId = 1;
+ //物品数量
+ int32 itemNum = 2; 
+}

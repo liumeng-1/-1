@@ -152,7 +152,7 @@ func (h *PetHandler) Rename(request engine.Request) {
 	if !exists {
 		return
 	}
-	msg := &pb.RenamePetRequest{}
+	msg := &pb.PetRenameRequest{}
 	err := proto.Unmarshal(request.GetData(), msg)
 	if err != nil {
 		log.Errorf("反序列化重命名请求失败", err)
@@ -171,7 +171,7 @@ func (h *PetHandler) ChangeDye(request engine.Request) {
 	if !exists {
 		return
 	}
-	msg := &pb.ChangeDyeRequest{}
+	msg := &pb.PetChangeDyeRequest{}
 	err := proto.Unmarshal(request.GetData(), msg)
 	if err != nil {
 		log.Errorf("反序列化改变染色请求失败", err)
@@ -189,7 +189,7 @@ func (h *PetHandler) WearEquip(request engine.Request) {
 	if !exists {
 		return
 	}
-	msg := &pb.WearEquipRequest{}
+	msg := &pb.PetWearEquipRequest{}
 	err := proto.Unmarshal(request.GetData(), msg)
 	if err != nil {
 		log.Errorf("反序列化穿戴装备请求失败", err)
@@ -207,7 +207,7 @@ func (h *PetHandler) RemoveEquip(request engine.Request) {
 	if !exists {
 		return
 	}
-	msg := &pb.RemoveEquipRequest{}
+	msg := &pb.PetRemoveEquipRequest{}
 	err := proto.Unmarshal(request.GetData(), msg)
 	if err != nil {
 		log.Errorf("反序列化移除装备请求失败", err)
@@ -225,7 +225,7 @@ func (h *PetHandler) Train(request engine.Request) {
 	if !exists {
 		return
 	}
-	msg := &pb.TrainPetRequest{}
+	msg := &pb.PetTrainRequest{}
 	err := proto.Unmarshal(request.GetData(), msg)
 	if err != nil {
 		log.Errorf("反序列化训练请求失败", err)
@@ -253,7 +253,7 @@ func (h *PetHandler) SetFightingPet(request engine.Request) {
 	} else {
 		utils.SendTip(request.GetConnection(), "取消出战成功")
 	}
-	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_SetFightingPetRequest), &pb.SetFightingPetResponse{
+	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_PetSetFightingRequest), &pb.SetFightingPetResponse{
 		PetId: petData.(*model.Pet).ID,
 	})
 }
@@ -287,7 +287,7 @@ func (h *PetHandler) SetWatchingPet(request engine.Request) {
 		utils.SendTip(request.GetConnection(), "取消观看成功")
 	}
 	//TODO 地图发送信息
-	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_SetWatchingPetResponse), &pb.SetWatchingPetResponse{
+	utils.SendMsg(request.GetConnection(), uint32(pb.MsgID_MSG_PetSetWatchingResponse), &pb.SetWatchingPetResponse{
 		PetId: petData.(*model.Pet).ID,
 	})
 
@@ -303,18 +303,18 @@ func (h *PetHandler) RegisterRouter(engine *engine.GaleEngine) {
 	petsGroup := engine.Group(3100, 4000, h.ValidatePetID)
 	{
 		//设置出战
-		petsGroup.AddHandler(uint32(pb.MsgID_MSG_SetFightingPetRequest), h.SetFightingPet)
+		petsGroup.AddHandler(uint32(pb.MsgID_MSG_PetSetFightingRequest), h.SetFightingPet)
 		//设置观战
-		petsGroup.AddHandler(uint32(pb.MsgID_MSG_SetWatchingPetRequest), h.SetWatchingPet)
+		petsGroup.AddHandler(uint32(pb.MsgID_MSG_PetSetWatchingRequest), h.SetWatchingPet)
 		//重命名
-		petsGroup.AddHandler(uint32(pb.MsgID_MSG_RenamePetRequest), h.Rename)
+		petsGroup.AddHandler(uint32(pb.MsgID_MSG_PetRenameRequest), h.Rename)
 		//改变染色
-		petsGroup.AddHandler(uint32(pb.MsgID_MSG_ChangeDyeRequest), h.ChangeDye)
+		petsGroup.AddHandler(uint32(pb.MsgID_MSG_PetChangeDyeRequest), h.ChangeDye)
 		//穿戴装备
-		petsGroup.AddHandler(uint32(pb.MsgID_MSG_WearEquipRequest), h.WearEquip)
+		petsGroup.AddHandler(uint32(pb.MsgID_MSG_PetWearEquipRequest), h.WearEquip)
 		//移除装备
-		petsGroup.AddHandler(uint32(pb.MsgID_MSG_RemoveEquipRequest), h.RemoveEquip)
+		petsGroup.AddHandler(uint32(pb.MsgID_MSG_PetRemoveEquipRequest), h.RemoveEquip)
 		//训练
-		petsGroup.AddHandler(uint32(pb.MsgID_MSG_TrainPetRequest), h.Train)
+		petsGroup.AddHandler(uint32(pb.MsgID_MSG_PetTrainRequest), h.Train)
 	}
 }

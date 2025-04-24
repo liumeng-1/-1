@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 
-
 	"fmt"
 
 	"time"
@@ -245,10 +244,10 @@ func (s *AccountService) Login(ctx context.Context, username, password, clientIP
 
 	// 查找账号
 	account, err := s.cache.FindOne(ctx, bson.M{"user_name": username})
-	if err !=nil &&err!=  cache.ErrNotFound {
+	if err != nil && err != cache.ErrNotFound {
 		return nil, fmt.Errorf("查询账号失败: %w", err)
 	}
-	if account == nil  {
+	if account == nil {
 		return nil, fmt.Errorf("账号不存在")
 	}
 	// 验证密码
@@ -259,14 +258,17 @@ func (s *AccountService) Login(ctx context.Context, username, password, clientIP
 	if !valid {
 		return nil, fmt.Errorf("密码错误")
 	}
-
+	//检查仙玉是否为负数
+	if account.YuanBao < 0 {
+		return nil, fmt.Errorf("您仙玉为负数，暂不能登录。")
+	}
 	// 检查账号状态
 	if account.Status == model.AccountStatusDisabled {
 		if time.Now().Before(account.BanTime) {
 			return nil, fmt.Errorf("账号已被封禁至%s", account.BanTime.Format("2006-01-02 15:04:05"))
 		}
 		// 已过解封时间,自动解封
-		if err := s.cache.Update(ctx, account.ID, account, cache.UpdateOption{
+		if err = s.cache.Update(ctx, account.ID, account, cache.UpdateOption{
 			Update: bson.M{
 				"$set": bson.M{
 					"status": model.AccountStatusNormal,
@@ -318,7 +320,7 @@ func (s *AccountService) Register(ctx context.Context, username, password string
 
 	// 检查用户名是否存在
 	account, err := s.cache.FindOne(ctx, bson.M{"user_name": username})
-	if err !=nil &&  err !=cache.ErrNotFound {
+	if err != nil && err != cache.ErrNotFound {
 		return fmt.Errorf("查询账号失败: %w", err)
 	}
 	if account != nil {
