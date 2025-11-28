@@ -132,7 +132,7 @@ services:
       - grafana_data:/var/lib/grafana # 持久化 Grafana 数据
     environment:
       - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=64562256
+      - GF_SECURITY_ADMIN_PASSWORD=qq381990860
       - GF_USERS_ALLOW_SIGN_UP=false
     depends_on:
       - prometheus

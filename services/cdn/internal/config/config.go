@@ -29,7 +29,7 @@ func DefaultConfig() *Config {
 		Port:       8080,
 		Host:       "0.0.0.0",
 		StorageDir: filepath.Join(workDir, "storage"),
-		AdminKey:   "Aa64562256",
+		AdminKey:   "qq381990860",
 	}
 }
 

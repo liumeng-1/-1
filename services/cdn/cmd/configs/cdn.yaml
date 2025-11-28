@@ -1,5 +1,5 @@
 port: 8080
 host: 0.0.0.0
 storage_dir: F:\server\services\cdn\cmd\storage
-admin_key: Aa64562256
+admin_key: qq381990860
 debug: false

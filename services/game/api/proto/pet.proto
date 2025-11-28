@@ -58,15 +58,16 @@ message PetTrainRequest {
 
 // 染色操作
 message PetChangeDyeRequest {
-    uint32 pet_id = 1;
+  uint32 pet_id = 1;
   int32 dye_id = 2;
 }
 // 穿戴装备
 message PetWearEquipRequest {
-    uint32 pet_id = 1;
+  uint32 pet_id = 1;
   int32 slot = 2;
   int32 item_id = 3;
 }
+
 
 // 移除装备
 message PetRemoveEquipRequest {

@@ -1,435 +1,744 @@
-# pkg 包文档
+# 🧰 工具包文档
 
-## 1. 概述
+> Gale 框架的通用工具包集合，提供高性能的基础组件。
 
-pkg包提供了一系列通用工具和基础设施,包括:
+---
 
-- hashmap: 无锁线程安全的哈希映射实现
-- pool: 对象池和字节缓冲池
-- table: 数据表和读取器
-- password: 密码加密和验证
-- log: 日志工具
-- conf: 配置管理
-- event: 事件系统
+## 📋 目录
 
-## 2. hashmap 包
+- [概述](#概述)
+- [hashmap - 无锁哈希表](#hashmap---无锁哈希表)
+- [bytebufferpool - 字节缓冲池](#bytebufferpool---字节缓冲池)
+- [eventbus - 事件总线](#eventbus---事件总线)
+- [queue - 队列实现](#queue---队列实现)
+- [log - 日志系统](#log---日志系统)
+- [conf - 配置管理](#conf---配置管理)
+- [性能优化建议](#性能优化建议)
 
-### 2.1 简介
+---
 
-提供了一个针对读取优化的无锁线程安全HashMap实现。
+## 概述
 
-### 2.2 主要特性
+工具包提供了一系列高性能、线程安全的基础组件：
 
-- 无锁设计,线程安全
-- 读取操作优化
-- 支持泛型
-- 自动扩容
-- 支持并发访问
+| 包名 | 功能 | 特点 |
+|------|------|------|
+| `hashmap` | 无锁哈希表 | 读优化、高并发 |
+| `bytebufferpool` | 字节缓冲池 | 零分配、复用 |
+| `eventbus` | 事件总线 | 解耦、异步 |
+| `queue` | 队列实现 | 优先级、环形 |
+| `log` | 日志系统 | 高性能、轮转 |
+| `conf` | 配置管理 | 热加载、监听 |
 
-### 2.3 核心类型
+---
+
+## hashmap - 无锁哈希表
+
+### 简介
+
+提供读优化的无锁线程安全 HashMap 实现，适用于读多写少的高并发场景。
+
+### 特性
+
+- ✅ 无锁设计，线程安全
+- ✅ 读取操作优化
+- ✅ 支持泛型
+- ✅ 自动扩容
+- ✅ 并发安全遍历
+
+### 数据结构
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Map[K, V]                             │
+├─────────────────────────────────────────────────────────────┤
+│  ┌─────────────────┐                                         │
+│  │     hasher      │  键哈希函数                              │
+│  └─────────────────┘                                         │
+│  ┌─────────────────┐                                         │
+│  │      store      │──▶ atomic.Pointer[store[K, V]]         │
+│  └─────────────────┘     │                                   │
+│                          ▼                                   │
+│                    ┌──────────────────────────────┐         │
+│                    │ index: []*ListElement[K, V]  │         │
+│                    │ array: unsafe.Pointer        │         │
+│                    │ keyShifts: uintptr           │         │
+│                    │ count: atomic.Uintptr        │         │
+│                    └──────────────────────────────┘         │
+│  ┌─────────────────┐                                         │
+│  │   linkedList    │──▶ 排序链表 (用于遍历)                   │
+│  └─────────────────┘                                         │
+│  ┌─────────────────┐                                         │
+│  │    resizing     │  调整大小标志 (atomic)                   │
+│  └─────────────────┘                                         │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### API
 
 ```go
-type Map[Key hashable, Value any] struct {
-    // ... 内部字段
+// 创建 Map
+func New[Key hashable, Value any]() *Map[Key, Value]
+func NewSized[Key hashable, Value any](size uintptr) *Map[Key, Value]
+
+// 基本操作
+func (m *Map[K, V]) Get(key K) (V, bool)
+func (m *Map[K, V]) Set(key K, value V)
+func (m *Map[K, V]) Del(key K) bool
+func (m *Map[K, V]) Len() int
+
+// 高级操作
+func (m *Map[K, V]) GetOrInsert(key K, value V) (V, bool)
+func (m *Map[K, V]) Insert(key K, value V) bool
+func (m *Map[K, V]) Range(f func(K, V) bool)
+func (m *Map[K, V]) FillRate() int
+func (m *Map[K, V]) Grow(newSize uintptr)
+```
+
+### 使用示例
+
+```go
+package main
+
+import "gale/utils/hashmap"
+
+func main() {
+    // 创建 Map
+    m := hashmap.New[string, int]()
+    
+    // 设置值
+    m.Set("player_1001", 100)
+    m.Set("player_1002", 200)
+    
+    // 获取值
+    score, exists := m.Get("player_1001")
+    if exists {
+        fmt.Println("Score:", score)  // Score: 100
+    }
+    
+    // 获取或插入
+    value, loaded := m.GetOrInsert("player_1003", 300)
+    // loaded=false 表示是新插入的
+    
+    // 遍历
+    m.Range(func(key string, value int) bool {
+        fmt.Printf("%s: %d\n", key, value)
+        return true  // 返回 false 停止遍历
+    })
+    
+    // 删除
+    m.Del("player_1001")
+    
+    // 获取长度
+    fmt.Println("Count:", m.Len())
 }
 ```
 
-### 2.4 主要方法
-
-- `New[Key, Value]()`: 创建新的Map实例
-- `Get(key Key)`: 获取值
-- `GetOrInsert(key Key, value Value)`: 获取或插入值
-- `Del(key Key)`: 删除键值对
-- `Len()`: 获取元素数量
-- `Range(f func(Key, Value) bool)`: 遍历所有元素
-
-### 2.5 使用示例
+### 连接管理器示例
 
 ```go
-// 创建map
-m := hashmap.New[string, int]()
-
-// 设置值
-m.GetOrInsert("key", 123)
-
-// 获取值
-value, exists := m.Get("key")
-
-// 删除值
-deleted := m.Del("key")
-```
-
-## 3. pool 包
-
-### 3.1 简介
-
-提供了通用对象池和字节缓冲池的实现。
-
-### 3.2 主要特性
-
-- 支持泛型对象池
-- 内置字节缓冲池
-- 自动容量优化
-- 防内存碎片
-
-### 3.3 核心类型
-
-```go
-// 泛型对象池
-type Pool[T any] struct {
-    // ... 内部字段
+// 使用 hashmap 管理连接
+type ConnManager struct {
+    conns *hashmap.Map[uint64, Connection]
 }
 
+func NewConnManager() *ConnManager {
+    return &ConnManager{
+        conns: hashmap.New[uint64, Connection](),
+    }
+}
+
+func (cm *ConnManager) Add(conn Connection) {
+    cm.conns.Set(conn.GetID(), conn)
+}
+
+func (cm *ConnManager) Remove(id uint64) {
+    cm.conns.Del(id)
+}
+
+func (cm *ConnManager) Broadcast(msg []byte) {
+    cm.conns.Range(func(id uint64, conn Connection) bool {
+        conn.Send(msg)
+        return true
+    })
+}
+```
+
+### 性能特点
+
+| 操作 | 复杂度 | 并发安全 |
+|------|--------|---------|
+| Get | O(1) 平均 | ✅ 无锁 |
+| Set | O(1) 平均 | ✅ CAS |
+| Del | O(1) 平均 | ✅ CAS |
+| Range | O(n) | ✅ 快照 |
+
+---
+
+## bytebufferpool - 字节缓冲池
+
+### 简介
+
+提供高效的字节缓冲区池化管理，减少内存分配和 GC 压力。
+
+### 特性
+
+- ✅ 对象池复用
+- ✅ 自动容量调整
+- ✅ 防内存碎片
+- ✅ 线程安全
+
+### API
+
+```go
 // 字节缓冲区
 type ByteBuffer struct {
     B []byte
 }
+
+// 获取和归还
+func Get() *ByteBuffer
+func Put(b *ByteBuffer)
+
+// 缓冲区操作
+func (b *ByteBuffer) Write(p []byte) (int, error)
+func (b *ByteBuffer) WriteString(s string) (int, error)
+func (b *ByteBuffer) WriteByte(c byte) error
+func (b *ByteBuffer) Bytes() []byte
+func (b *ByteBuffer) String() string
+func (b *ByteBuffer) Len() int
+func (b *ByteBuffer) Reset()
 ```
 
-### 3.4 主要方法
-
-- `NewPool[T](newFn, capacityFn)`: 创建新的对象池
-- `Get()`: 获取对象
-- `Put(obj)`: 归还对象
-- `ByteBuffer.Write(p []byte)`: 写入数据
-- `ByteBuffer.Reset()`: 重置缓冲区
-
-### 3.5 使用示例
+### 使用示例
 
 ```go
-// 创建对象池
-pool := pool.NewPool[*ByteBuffer](
-    func() *ByteBuffer { return &ByteBuffer{} },
-    func(b *ByteBuffer) int { return len(b.B) },
-)
+package main
 
-// 获取对象
-buf := pool.Get()
+import "gale/utils/bytebufferpool"
 
-// 使用后归还
-pool.Put(buf)
-```
-
-## 4. table 包
-
-### 4.1 简介
-
-提供了数据表基类和数据读取器的实现。
-
-### 4.2 主要特性
-
-- 支持泛型数据表
-- 无锁读取设计
-- ID索引支持
-- 二进制数据读取
-
-### 4.3 核心类型
-
-```go
-// 数据表基类
-type DataTableBase[T Entity] struct {
-    // ... 内部字段
-}
-
-// 数据读取器
-type DataReader struct {
-    // ... 内部字段
+func main() {
+    // 获取缓冲区
+    buf := bytebufferpool.Get()
+    defer bytebufferpool.Put(buf)  // 使用完归还
+    
+    // 写入数据
+    buf.WriteString("Hello, ")
+    buf.WriteString("World!")
+    buf.WriteByte('!')
+    
+    // 读取数据
+    data := buf.Bytes()
+    fmt.Println(string(data))  // Hello, World!!
+    
+    // 重置后可复用
+    buf.Reset()
+    buf.WriteString("New content")
 }
 ```
 
-### 4.4 主要方法
-
-数据表:
-- `NewDataTableBase[T]()`: 创建数据表
-- `AddEntity(entity T)`: 添加实体
-- `GetById(id int32)`: 获取实体
-- `GetList()`: 获取所有实体
-
-数据读取器:
-- `NewDataReader(data []byte)`: 创建读取器
-- `ReadInt32()`: 读取整数
-- `ReadString()`: 读取字符串
-- `ReadFloat32()`: 读取浮点数
-
-### 4.5 使用示例
+### 编解码器中使用
 
 ```go
-// 创建数据表
-table := table.NewDataTableBase[MyEntity]()
-
-// 添加实体
-table.AddEntity(entity)
-
-// 获取实体
-entity := table.GetById(1)
-```
-
-## 5. password 包
-
-### 5.1 简介
-
-提供了基于Argon2的密码哈希生成和验证功能。
-
-### 5.2 主要特性
-
-- 使用Argon2id算法
-- 可配置的哈希参数
-- 安全的密码验证
-- 内置盐值生成
-
-### 5.3 核心类型
-
-```go
-type Params struct {
-    Memory      uint32
-    Iterations  uint32
-    Parallelism uint8
-    SaltLength  uint32
-    KeyLength   uint32
+func (c *BinaryCodec) Encode(msg Message) ([]byte, error) {
+    // 从池中获取缓冲区
+    buf := bytebufferpool.Get()
+    defer bytebufferpool.Put(buf)
+    
+    // 写入头部
+    binary.Write(buf, binary.LittleEndian, uint32(len(msg.Data)))
+    binary.Write(buf, binary.LittleEndian, msg.MsgID)
+    binary.Write(buf, binary.LittleEndian, msg.Flags)
+    
+    // 写入数据
+    buf.Write(msg.Data)
+    
+    // 返回拷贝（因为缓冲区会被复用）
+    result := make([]byte, buf.Len())
+    copy(result, buf.Bytes())
+    return result, nil
 }
 ```
 
-### 5.4 主要方法
+---
 
-- `GenerateHash(password string, p *Params)`: 生成密码哈希
-- `VerifyPassword(password, encodedHash string)`: 验证密码
+## eventbus - 事件总线
 
-### 5.5 使用示例
+### 简介
+
+提供发布-订阅模式的事件系统，用于模块间解耦通信。
+
+### 特性
+
+- ✅ 发布-订阅模式
+- ✅ 支持多订阅者
+- ✅ 异步事件处理
+- ✅ 通配符订阅
+- ✅ 线程安全
+
+### API
 
 ```go
-// 生成密码哈希
-hash, _ := password.GenerateHash("mypassword", nil)
+// 创建事件总线
+func New() *EventBus
 
-// 验证密码
-valid, _ := password.VerifyPassword("mypassword", string(hash))
+// 订阅事件
+func (bus *EventBus) Subscribe(topic string, fn interface{}) error
+func (bus *EventBus) SubscribeAsync(topic string, fn interface{}) error
+func (bus *EventBus) SubscribeOnce(topic string, fn interface{}) error
+
+// 发布事件
+func (bus *EventBus) Publish(topic string, args ...interface{})
+
+// 取消订阅
+func (bus *EventBus) Unsubscribe(topic string, handler interface{}) error
+
+// 检查是否有订阅者
+func (bus *EventBus) HasCallback(topic string) bool
 ```
 
-## 6. 性能优化建议
+### 使用示例
 
-1. hashmap:
-   - 读多写少的场景最适合
-   - 预估容量并使用NewSized创建
-   - 避免频繁删除操作
+```go
+package main
 
-2. pool:
-   - 对象池大小根据实际并发量设置
-   - 重用对象前确保Reset
-   - 避免长时间持有池化对象
+import "gale/utils/eventbus"
 
-3. table:
-   - 批量添加数据时预分配容量
-   - 利用ID索引加速查找
-   - 读取大数据时注意内存使用
+// 定义事件
+type PlayerLevelUpEvent struct {
+    PlayerID uint64
+    OldLevel int
+    NewLevel int
+}
 
-## 7. 线程安全说明
+func main() {
+    bus := eventbus.New()
+    
+    // 订阅事件
+    bus.Subscribe("player.levelup", func(event PlayerLevelUpEvent) {
+        fmt.Printf("玩家 %d 升级: %d -> %d\n", 
+            event.PlayerID, event.OldLevel, event.NewLevel)
+    })
+    
+    // 异步订阅
+    bus.SubscribeAsync("player.levelup", func(event PlayerLevelUpEvent) {
+        // 发送成就检测（异步执行）
+        checkAchievements(event.PlayerID, event.NewLevel)
+    })
+    
+    // 发布事件
+    bus.Publish("player.levelup", PlayerLevelUpEvent{
+        PlayerID: 1001,
+        OldLevel: 10,
+        NewLevel: 11,
+    })
+}
+```
 
-1. hashmap:
-   - 所有操作都是线程安全的
-   - 写操作可能会触发自动扩容
-   - Range遍历不阻塞写操作
+### 游戏服务中使用
 
-2. pool:
-   - Get/Put操作是线程安全的
-   - 对象使用期间需要自行保证线程安全
-   - 池化对象的Reset非线程安全
+```go
+// 玩家服务
+type PlayerService struct {
+    eventbus *eventbus.EventBus
+}
 
-3. table:
-   - 读操作是无锁的且线程安全
-   - 写操作(AddEntity)是原子的
-   - GetList返回的切片仅供读取
+func (s *PlayerService) LevelUp(playerID uint64) {
+    player := s.getPlayer(playerID)
+    oldLevel := player.Level
+    player.Level++
+    
+    // 发布升级事件
+    s.eventbus.Publish("player.levelup", PlayerLevelUpEvent{
+        PlayerID: playerID,
+        OldLevel: oldLevel,
+        NewLevel: player.Level,
+    })
+}
 
-## 8. log 包
+// 成就服务订阅升级事件
+type AchievementService struct{}
 
-### 8.1 简介
+func (s *AchievementService) Init(bus *eventbus.EventBus) {
+    bus.Subscribe("player.levelup", s.onPlayerLevelUp)
+}
 
-基于zap的高性能日志系统,支持日志分级、轮转和格式化输出。
+func (s *AchievementService) onPlayerLevelUp(event PlayerLevelUpEvent) {
+    // 检查是否达成升级成就
+    s.checkLevelAchievement(event.PlayerID, event.NewLevel)
+}
+```
 
-### 8.2 主要特性
+---
 
-- 基于zap的高性能实现
-- 支持JSON和Console输出格式
-- 文件自动轮转
-- 支持日志钩子
-- 支持多级别日志
-- 支持格式化输出
+## queue - 队列实现
 
-### 8.3 核心类型
+### 简介
+
+提供多种队列实现，包括优先级队列和环形队列。
+
+### 队列类型
+
+| 类型 | 特点 | 适用场景 |
+|------|------|---------|
+| Queue | 通用队列 | 任务队列 |
+| PriorityQueue | 优先级队列 | 技能冷却、定时任务 |
+| Ring | 环形缓冲区 | 消息缓存 |
+
+### 优先级队列
+
+```go
+// 优先级队列接口
+type PriorityQueue[T any] interface {
+    Push(item T, priority int)
+    Pop() (T, bool)
+    Peek() (T, bool)
+    Len() int
+    IsEmpty() bool
+}
+```
+
+**使用示例：**
+
+```go
+// 技能冷却管理
+type SkillCooldown struct {
+    SkillID   int32
+    ReadyTime time.Time
+}
+
+func main() {
+    pq := queue.NewPriorityQueue[SkillCooldown]()
+    
+    // 添加技能冷却
+    pq.Push(SkillCooldown{SkillID: 1, ReadyTime: time.Now().Add(5*time.Second)}, 5)
+    pq.Push(SkillCooldown{SkillID: 2, ReadyTime: time.Now().Add(3*time.Second)}, 3)
+    pq.Push(SkillCooldown{SkillID: 3, ReadyTime: time.Now().Add(10*time.Second)}, 10)
+    
+    // 按优先级取出（最小值优先）
+    for !pq.IsEmpty() {
+        skill, _ := pq.Pop()
+        fmt.Printf("技能 %d 将在 %v 就绪\n", skill.SkillID, skill.ReadyTime)
+    }
+}
+```
+
+### 环形缓冲区
+
+```go
+// 环形缓冲区
+type Ring[T any] struct {
+    // ...
+}
+
+// API
+func NewRing[T any](capacity int) *Ring[T]
+func (r *Ring[T]) Push(item T) bool
+func (r *Ring[T]) Pop() (T, bool)
+func (r *Ring[T]) Len() int
+func (r *Ring[T]) Cap() int
+func (r *Ring[T]) IsFull() bool
+func (r *Ring[T]) IsEmpty() bool
+```
+
+**使用示例：**
+
+```go
+// 消息历史缓存
+type MessageCache struct {
+    ring *queue.Ring[ChatMessage]
+}
+
+func NewMessageCache(capacity int) *MessageCache {
+    return &MessageCache{
+        ring: queue.NewRing[ChatMessage](capacity),
+    }
+}
+
+func (c *MessageCache) Add(msg ChatMessage) {
+    // 环形缓冲区满时自动覆盖最旧的消息
+    c.ring.Push(msg)
+}
+
+func (c *MessageCache) GetRecent(count int) []ChatMessage {
+    // 获取最近的消息
+    // ...
+}
+```
+
+---
+
+## log - 日志系统
+
+### 简介
+
+基于 zap 的高性能日志系统，支持日志分级、轮转和格式化输出。
+
+### 特性
+
+- ✅ 基于 zap 高性能实现
+- ✅ 支持 JSON 和 Console 格式
+- ✅ 文件自动轮转
+- ✅ 日志钩子支持
+- ✅ 多级别日志
+
+### 配置
 
 ```go
 type Config struct {
-    Level      string // 日志级别
-    Format     string // 输出格式(json/console)
-    Output     string // 输出目标
-    MaxSize    int    // 单个文件最大尺寸,单位MB
-    MaxBackups int    // 最多保留多少个备份
-    MaxAge     int    // 最多保留多少天
+    Level      string // 日志级别: debug/info/warn/error
+    Format     string // 输出格式: json/console
+    Output     string // 输出目标: stdout/文件路径
+    MaxSize    int    // 单个文件最大尺寸(MB)
+    MaxBackups int    // 最多保留备份数
+    MaxAge     int    // 最多保留天数
     Compress   bool   // 是否压缩归档
 }
 ```
 
-### 8.4 主要方法
-
-- `Init(cfg *Config)`: 初始化日志系统
-- `Debug/Info/Warn/Error/Fatal`: 输出不同级别日志
-- `Debugf/Infof/Warnf/Errorf/Fatalf`: 格式化输出日志
-- `RegisterHook(hook func(zapcore.Entry) error)`: 注册日志钩子
-- `GetLogger()`: 获取日志实例
-
-### 8.5 使用示例
+### API
 
 ```go
-// 初始化日志
-cfg := &log.Config{
-    Level:  "info",
-    Format: "console",
-    Output: "logs/app.log",
-}
-log.Init(cfg)
+// 初始化
+func Init(cfg *Config) error
 
-// 输出日志
-log.Info("这是一条信息")
-log.Errorf("发生错误: %v", err)
+// 日志输出
+func Debug(msg string, fields ...zap.Field)
+func Info(msg string, fields ...zap.Field)
+func Warn(msg string, fields ...zap.Field)
+func Error(msg string, fields ...zap.Field)
+func Fatal(msg string, fields ...zap.Field)
+
+// 格式化输出
+func Debugf(template string, args ...interface{})
+func Infof(template string, args ...interface{})
+func Warnf(template string, args ...interface{})
+func Errorf(template string, args ...interface{})
+func Fatalf(template string, args ...interface{})
+
+// 钩子
+func RegisterHook(hook func(zapcore.Entry) error)
+
+// 获取 Logger
+func GetLogger() *zap.Logger
+func Sync() error
 ```
 
-## 9. conf 包
-
-### 9.1 简介
-
-提供配置文件加载和热更新功能,支持YAML格式配置文件。
-
-### 9.2 主要特性
-
-- YAML配置文件支持
-- 配置自动重载
-- 支持默认值
-- 支持环境变量
-- 类型自动转换
-- 支持时间格式
-
-### 9.3 核心类型
+### 使用示例
 
 ```go
-// 文件监听器
-type FileWatcher[T any] struct {
-    // ... 内部字段
-}
-```
+package main
 
-### 9.4 主要方法
+import "gale/log"
 
-- `Load(filename string, v interface{})`: 加载配置文件
-- `LoadAndWatch(filename string, v interface{})`: 加载并监听配置变化
-- `YamlToJson(data []byte)`: YAML转JSON
-- `SetDefaults(v interface{})`: 设置默认值
-
-### 9.5 使用示例
-
-```go
-// 定义配置结构
-type Config struct {
-    Port     int           `yaml:"port" default:"8080"`
-    LogLevel string        `yaml:"log_level" default:"info"`
-    Timeout  time.Duration `yaml:"timeout" default:"5s"`
-}
-
-// 加载配置
-var cfg Config
-err := conf.LoadAndWatch("config.yaml", &cfg)
-```
-
-## 10. event 包
-
-### 10.1 简介
-
-提供泛型事件派发系统,支持异步事件处理和超时控制。
-
-### 10.2 主要特性
-
-- 泛型事件支持
-- 异步事件处理
-- Worker池控制
-- 超时处理
-- 错误处理
-- 并发安全
-
-### 10.3 核心类型
-
-```go
-// 事件处理器
-type EventHandler[T any, E EventTyper] func(ctx context.Context, data T) error
-
-// 事件派发器
-type EventDispatcher[T any, E EventTyper] struct {
-    // ... 内部字段
+func main() {
+    // 初始化日志
+    cfg := &log.Config{
+        Level:      "info",
+        Format:     "console",
+        Output:     "logs/app.log",
+        MaxSize:    500,
+        MaxBackups: 30,
+        MaxAge:     90,
+        Compress:   true,
+    }
+    log.Init(cfg)
+    defer log.Sync()
+    
+    // 输出日志
+    log.Info("服务启动")
+    log.Infof("监听端口: %d", 8888)
+    
+    // 带字段的日志
+    log.Info("玩家登录",
+        zap.Uint64("player_id", 1001),
+        zap.String("ip", "192.168.1.1"),
+    )
+    
+    // 错误日志
+    if err != nil {
+        log.Errorf("处理失败: %v", err)
+    }
 }
 ```
 
-### 10.4 主要方法
-
-- `NewEventDispatcher[T, E]()`: 创建事件派发器
-- `AddEventListener()`: 添加事件监听
-- `RemoveEventListener()`: 移除事件监听
-- `DispatchEvent()`: 派发事件
-- `RemoveAllEventListener()`: 移除所有监听
-
-### 10.5 使用示例
+### 日志钩子
 
 ```go
-// 创建事件派发器
-dispatcher := event.NewEventDispatcher[MyData, string](
-    100,                // 最大worker数
-    5*time.Second,      // 超时时间
-    func(err error) {   // 错误处理
-        log.Error(err)
-    },
-)
-
-// 添加监听器
-dispatcher.AddEventListener("user.login", func(ctx context.Context, data MyData) error {
-    // 处理事件
+// 注册错误日志钩子（用于监控告警）
+log.RegisterHook(func(entry zapcore.Entry) error {
+    if entry.Level >= zapcore.ErrorLevel {
+        // 发送告警通知
+        alertService.Send(entry.Message)
+        
+        // 记录到指标
+        metrics.RecordError(entry.Caller.String(), entry.Message)
+    }
     return nil
 })
-
-// 派发事件
-dispatcher.DispatchEvent("user.login", data)
 ```
 
-## 11. 最佳实践
+---
 
-1. 日志使用:
-   - 合理设置日志级别
-   - 使用结构化日志
-   - 定期清理日志文件
-   - 注意日志内容安全性
+## conf - 配置管理
 
-2. 配置管理:
-   - 使用环境变量覆盖配置
-   - 合理设置默认值
-   - 注意配置文件权限
-   - 定期备份配置
+### 简介
 
-3. 事件处理:
-   - 合理设置超时时间
-   - 控制worker数量
-   - 避免长时间阻塞
-   - 做好错误处理
+提供配置文件加载和热更新功能，支持 YAML 格式。
 
-## 12. 性能优化
+### 特性
 
-1. 日志系统:
-   - 使用适当的日志级别
-   - 避免频繁日志轮转
-   - 使用异步日志
-   - 批量写入日志
+- ✅ YAML 配置支持
+- ✅ 配置热更新
+- ✅ 默认值支持
+- ✅ 环境变量支持
+- ✅ 类型自动转换
 
-2. 配置系统:
-   - 缓存配置数据
-   - 限制配置文件大小
-   - 控制重载频率
-   - 使用高效的解析器
+### API
 
-3. 事件系统:
-   - 合理设置worker池大小
-   - 避免事件处理超时
-   - 使用合适的缓冲区大小
-   - 及时清理无用监听器 
+```go
+// 加载配置
+func Load(filename string, v interface{}) error
+func LoadAndWatch(filename string, v interface{}) error
+
+// 配置监听
+type FileWatcher[T any] struct {}
+func NewFileWatcher[T any](filename string) *FileWatcher[T]
+func (w *FileWatcher[T]) OnChange(fn func(*T))
+func (w *FileWatcher[T]) GetConfig() *T
+
+// 工具函数
+func YamlToJson(data []byte) ([]byte, error)
+func SetDefaults(v interface{}) error
+```
+
+### 使用示例
+
+```go
+package main
+
+import "gale/conf"
+
+// 配置结构体
+type GameConfig struct {
+    Server struct {
+        Host string `yaml:"host" default:"0.0.0.0"`
+        Port int    `yaml:"port" default:"8080"`
+    } `yaml:"server"`
+    
+    Database struct {
+        URI      string        `yaml:"uri"`
+        Timeout  time.Duration `yaml:"timeout" default:"10s"`
+        PoolSize int           `yaml:"pool_size" default:"100"`
+    } `yaml:"database"`
+}
+
+func main() {
+    var cfg GameConfig
+    
+    // 加载并监听配置变化
+    if err := conf.LoadAndWatch("configs/game.yaml", &cfg); err != nil {
+        panic(err)
+    }
+    
+    fmt.Printf("服务器: %s:%d\n", cfg.Server.Host, cfg.Server.Port)
+    
+    // 配置变化时自动重新加载
+}
+```
+
+### 配置验证
+
+```go
+type Config struct {
+    Port int `yaml:"port" validate:"required,min=1,max=65535"`
+    Host string `yaml:"host" validate:"required,ip"`
+}
+
+func (c *Config) Validate() error {
+    if c.Port <= 0 || c.Port > 65535 {
+        return errors.New("端口号无效")
+    }
+    return nil
+}
+```
+
+---
+
+## 性能优化建议
+
+### hashmap 优化
+
+```go
+// ✅ 预分配容量
+m := hashmap.NewSized[string, int](10000)
+
+// ✅ 读多写少场景最适合
+// ❌ 避免频繁删除操作（会产生碎片）
+```
+
+### bytebufferpool 优化
+
+```go
+// ✅ 使用完及时归还
+buf := bytebufferpool.Get()
+defer bytebufferpool.Put(buf)
+
+// ✅ 重用前 Reset
+buf.Reset()
+buf.WriteString("new data")
+
+// ❌ 不要长时间持有池化对象
+```
+
+### eventbus 优化
+
+```go
+// ✅ 使用异步订阅处理耗时操作
+bus.SubscribeAsync("heavy.task", func(data interface{}) {
+    // 耗时操作
+})
+
+// ❌ 避免在同步处理器中阻塞
+bus.Subscribe("event", func(data interface{}) {
+    time.Sleep(time.Second)  // 不要这样做！
+})
+```
+
+### log 优化
+
+```go
+// ✅ 使用适当的日志级别
+log.Debug("详细调试信息")  // 生产环境关闭
+log.Info("重要信息")
+
+// ✅ 使用结构化日志
+log.Info("请求处理",
+    zap.String("method", "GET"),
+    zap.Int("status", 200),
+    zap.Duration("latency", time.Millisecond*50),
+)
+
+// ❌ 避免在热路径中使用格式化日志
+log.Infof("请求: %v", req)  // 格式化有额外开销
+```
+
+---
+
+## 线程安全说明
+
+| 包 | 读操作 | 写操作 | 遍历 |
+|-----|--------|--------|------|
+| hashmap | ✅ 无锁 | ✅ CAS | ✅ 快照 |
+| bytebufferpool | ✅ | ✅ | - |
+| eventbus | ✅ | ✅ | ✅ |
+| queue | ✅ | ✅ | ⚠️ |
+| log | ✅ | ✅ | - |
+| conf | ✅ | ⚠️ 重载时 | - |
+
+---
+
+<p align="center">
+  <sub>Gale Utils - High Performance Utility Libraries</sub>
+</p>
+

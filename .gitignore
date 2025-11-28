@@ -1,1 +1,123 @@
+# ==========================
+# Go
+# ==========================
+
+# 二进制文件
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# 测试
+*.test
+*.out
+coverage.txt
+coverage.html
+
+# 依赖
+vendor/
+
+# Go workspace
+go.work.sum
+
+# ==========================
+# IDE
+# ==========================
+
+# JetBrains (GoLand)
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# ==========================
+# 构建产物
+# ==========================
+
+# 构建目录
 build/
+dist/
+bin/
+out/
+
+# 生成的 protobuf 文件 (可选，取决于是否提交)
+# services/*/internal/pb/*.pb.go
+
+# ==========================
+# 运行时
+# ==========================
+
+# 日志文件
+*.log
+logs/
+
+# 配置文件 (敏感信息)
+configs/*.local.yaml
+configs/secrets.yaml
+.env
+.env.*
+
+# 存储目录
+storage/
+data/uploads/
+
+# PID 文件
+*.pid
+
+# ==========================
+# 系统文件
+# ==========================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# ==========================
+# Docker
+# ==========================
+
+# Docker volumes (开发时)
+docker-data/
+
+# ==========================
+# 其他
+# ==========================
+
+# 临时文件
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+
+# 测试数据
+testdata/generated/
+
+# 性能分析
+*.prof
+*.trace
+*.pprof
+
+# 文档生成
+docs/_site/

@@ -27,6 +27,7 @@ enum MsgID {
 
   //########################## 账号 500-999 ##########################
   //请求
+  
   MSG_RegisterRequest = 500;  // 注册请求
   MSG_LoginRequest = 501;  // 登录请求
   MSG_CreatePlayerRequest = 502;  // 创建角色请求
@@ -109,8 +110,9 @@ enum MsgID {
   MSG_PetRemoveEquipRequest = 3117;  // 移除装备请求
   //宠物技能认证
   MSG_MountReleaseRequest = 3300;   //坐骑放生请求
-  //坐骑改名请求
+  MSG_MountRenameRequest = 3301;   //坐骑改名请求
   // 坐骑骑乘请求
+
    //坐骑驯养请求
    //坐骑加点请求
    //坐骑饰品染色
