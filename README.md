@@ -729,6 +729,63 @@ copies of the Software...
 
 如果这个项目对你有帮助，请给我们一个 Star ⭐
 
+[![Star History Chart](https://api.star-history.com/svg?repos=qq381990860/server&type=Date)](https://star-history.com/#qq381990860/server&Date)
+
+---
+
+## 💖 赞助支持
+
+如果这个项目对你有帮助，欢迎赞助支持！你的支持是我持续开发的动力 ❤️
+
+<table>
+<tr>
+<td align="center">
+<img src="./docs/images/wechat-pay.png" width="200"><br>
+<b>微信</b>
+</td>
+<td align="center">
+<img src="./docs/images/alipay.png" width="200"><br>
+<b>支付宝</b>
+</td>
+</tr>
+</table>
+
+---
+
+## 👥 贡献者
+
+感谢所有贡献者的付出！
+
+<!-- 贡献者列表，GitHub 会自动生成 -->
+<a href="https://github.com/qq381990860/server/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=qq381990860/server" />
+</a>
+
+---
+
+## 🗺️ 路线图
+
+### v1.0 (当前版本)
+- [x] Gale 高性能网关框架
+- [x] 基础业务模块（账号/玩家/宠物/物品）
+- [x] 社交系统（好友/聊天/帮派）
+- [x] 监控系统（Prometheus + Grafana）
+- [x] Docker 部署方案
+
+### v1.1 (规划中)
+- [ ] 战斗系统
+- [ ] 副本系统
+- [ ] 排行榜系统
+- [ ] WebSocket 支持
+
+### v2.0 (未来)
+- [ ] 微服务架构拆分
+- [ ] Kubernetes 部署
+- [ ] 分布式事务
+- [ ] 跨服玩法
+
+> 💡 有好的建议？欢迎在 [Discussions](https://github.com/qq381990860/server/discussions) 提出！
+
 ---
 
 ## 📞 联系我们
